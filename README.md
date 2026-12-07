@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 [![MCP](https://img.shields.io/badge/MCP-compatible-purple.svg)](https://modelcontextprotocol.io)
-[![CI](https://github.com/bartwaardenburg/isagentready-skills/actions/workflows/validate.yml/badge.svg)](https://github.com/bartwaardenburg/isagentready-skills/actions/workflows/validate.yml)
+[![CI](https://github.com/isagentready/isagentready-skills/actions/workflows/validate.yml/badge.svg)](https://github.com/isagentready/isagentready-skills/actions/workflows/validate.yml)
 
 Agent skills for fixing AI agent readiness issues identified by [IsAgentReady.com](https://isagentready.com). The skills follow the open [Agent Skills](https://agentskills.io) specification. They work with each compatible agent, for example Claude Code, Cursor, OpenAI Codex, Windsurf, GitHub Copilot, Gemini CLI and Amp.
 
@@ -13,11 +13,11 @@ Agent skills for fixing AI agent readiness issues identified by [IsAgentReady.co
 - **Framework-agnostic**: the instructions work with each web stack.
 - **Copy-paste templates** for robots.txt, JSON-LD, semantic HTML, agent protocols and security headers.
 - **Server configurations** for Nginx, Apache, Caddy, Vercel, Netlify, Cloudflare and more.
-- **Companion** to the [IsAgentReady.com](https://isagentready.com) scanner and the [isagentready-mcp](https://github.com/bartwaardenburg/isagentready-mcp) server.
+- **Companion** to the [IsAgentReady.com](https://isagentready.com) scanner and the [isagentready-mcp](https://github.com/isagentready/isagentready-mcp) server.
 
 ## How It Works
 
-1. Scan your website at [isagentready.com](https://isagentready.com) or via the [isagentready-mcp](https://github.com/bartwaardenburg/isagentready-mcp) server
+1. Scan your website at [isagentready.com](https://isagentready.com) or via the [isagentready-mcp](https://github.com/isagentready/isagentready-mcp) server
 2. Install these skills in your AI coding agent
 3. Ask your agent to fix the failing checkpoints
 4. Re-scan to verify improvements
@@ -28,7 +28,7 @@ Scan your website first to identify which checkpoints are failing. The scan resu
 
 **Option A, web scanner:** Visit [isagentready.com](https://isagentready.com)
 
-**Option B, MCP server (recommended):** Install the [isagentready-mcp](https://github.com/bartwaardenburg/isagentready-mcp) server so your agent can scan, fix, and re-verify without leaving the editor:
+**Option B, MCP server (recommended):** Install the [isagentready-mcp](https://github.com/isagentready/isagentready-mcp) server so your agent can scan, fix, and re-verify without leaving the editor:
 
 ```bash
 claude mcp add isagentready-mcp -- npx isagentready-mcp
@@ -43,50 +43,50 @@ Install the skills in your AI coding agent of choice:
 ### Quick Install (Any Agent)
 
 ```bash
-npx skills add bartwaardenburg/isagentready-skills
+npx skills add isagentready/isagentready-skills
 ```
 
 ### Claude Code
 
 ```bash
-/plugin marketplace add bartwaardenburg/isagentready-skills
+/plugin marketplace add isagentready/isagentready-skills
 /plugin install isagentready@isagentready-skills
 ```
 
 ### Cursor
 
 ```bash
-git clone https://github.com/bartwaardenburg/isagentready-skills.git ~/.cursor/skills/isagentready-skills
+git clone https://github.com/isagentready/isagentready-skills.git ~/.cursor/skills/isagentready-skills
 ```
 
 ### OpenAI Codex
 
 ```bash
-git clone https://github.com/bartwaardenburg/isagentready-skills.git ~/.agents/skills/isagentready-skills
+git clone https://github.com/isagentready/isagentready-skills.git ~/.agents/skills/isagentready-skills
 ```
 
 ### Windsurf
 
 ```bash
-git clone https://github.com/bartwaardenburg/isagentready-skills.git ~/.codeium/windsurf/skills/isagentready-skills
+git clone https://github.com/isagentready/isagentready-skills.git ~/.codeium/windsurf/skills/isagentready-skills
 ```
 
 ### GitHub Copilot / VS Code
 
 ```bash
-git clone https://github.com/bartwaardenburg/isagentready-skills.git ~/.agents/skills/isagentready-skills
+git clone https://github.com/isagentready/isagentready-skills.git ~/.agents/skills/isagentready-skills
 ```
 
 ### Gemini CLI
 
 ```bash
-gemini skills install https://github.com/bartwaardenburg/isagentready-skills.git
+gemini skills install https://github.com/isagentready/isagentready-skills.git
 ```
 
 ### Amp
 
 ```bash
-git clone https://github.com/bartwaardenburg/isagentready-skills.git ~/.config/agents/skills/isagentready-skills
+git clone https://github.com/isagentready/isagentready-skills.git ~/.config/agents/skills/isagentready-skills
 ```
 
 ### Other Agents
@@ -115,7 +115,7 @@ Each skill contains:
 
 ## Methodology
 
-The skills match one IsAgentReady methodology version. Each SKILL.md states that version and links to the [methodology](https://isagentready.com/en/methodology). IsAgentReady.com aligns the methodology with the open [agentready.org](https://www.agentready.org/) spec.
+The skills match one IsAgentReady methodology version. Under methodology `2027-01`, the scanner runs an access gate and scores four headline categories: Access and discovery, Readable content, Interaction, and Agent interfaces (when advertised). The five skill directories above group fix workflows by domain topic. Each SKILL.md states its synced methodology version and links to the [methodology](https://isagentready.com/en/methodology). IsAgentReady.com aligns the methodology with the open [agentready.org](https://www.agentready.org/) spec.
 
 - **Stage**: Find, Read or Act.
 - **Strength**: MUST, SHOULD or MAY. Strength is a spec value and does not change the score.
@@ -157,7 +157,7 @@ See [CLAUDE.md](CLAUDE.md) for repository structure, skill creation guidelines, 
 
 ## Related
 
-- [isagentready-mcp](https://github.com/bartwaardenburg/isagentready-mcp): MCP server to scan websites from your agent
+- [isagentready-mcp](https://github.com/isagentready/isagentready-mcp): MCP server to scan websites from your agent
 - [IsAgentReady.com](https://isagentready.com): the web scanner that finds these issues
 - [agentready.org](https://www.agentready.org/): the open spec that the methodology aligns with
 - [spaceship-skills](https://github.com/bartwaardenburg/spaceship-skills): domain management skills with the same pattern
