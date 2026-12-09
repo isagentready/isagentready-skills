@@ -28,11 +28,11 @@ Fixes the Security & Trust category of [IsAgentReady.com](https://isagentready.c
 
 ## Instructions
 
-1. Get the failing checkpoints from the scan. Each result has a legacy id (`5.3`) and a stable id (`ia.hsts`).
+1. Get the failing checkpoints from the scan (`isagentready results <domain> --failing --json`, or the scan tool of the MCP server). Each result has a legacy id (`5.3`) and a stable id (`ia.hsts`).
 2. For the header checkpoints (5.1 to 5.9), use one server configuration from [references/server-configs.md](references/server-configs.md). It fixes all headers together.
 3. For the other checkpoints, go to the fix workflow with the anchor that is equal to the stable id.
 4. Replace `example.com` with the domain of the site. Run the verify command. All verify commands are read-only.
-5. Rescan with `isagentready results <domain> --checkpoint <stable-id>` or at [isagentready.com](https://isagentready.com).
+5. Rescan with `isagentready verify <stable-id> <domain> --rescan`. The server caches a scan for about 1 hour, so a plain `results` call can show the result from before the fix. You can also rescan at [isagentready.com](https://isagentready.com).
 
 If `$ARGUMENTS` is provided, use it as the URL to fix or as the checkpoint to fix.
 
@@ -60,14 +60,16 @@ Strength is the agentready.org spec level (MUST, SHOULD, MAY). Strength does not
 ## All Headers at Once
 
 ```nginx
-add_header Strict-Transport-Security "max-age=31536000; includeSubDomains; preload" always;
-add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; frame-ancestors 'none'" always;
+add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+add_header Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; frame-ancestors 'none'" always;
 add_header X-Content-Type-Options "nosniff" always;
 add_header X-Frame-Options "DENY" always;
 add_header Referrer-Policy "strict-origin-when-cross-origin" always;
 ```
 
 Use `always`, so that Nginx also sends the headers on 3xx, 4xx and 5xx responses. Configurations for Apache, Caddy, Vercel, Netlify, Cloudflare, Express, Next.js and Django are in [references/server-configs.md](references/server-configs.md).
+
+The CSP starts in report-only mode, so it does not block scripts on a production site. Checkpoint 5.4 passes only after you change it to `Content-Security-Policy`. Enforce the CSP after the reports are clean. Keep `includeSubDomains` and add `preload` only when every subdomain serves HTTPS, because browsers keep HSTS for the full `max-age`.
 
 Verify all headers: `curl -sfI https://example.com/ | grep -iE '^(strict-transport|content-security|x-content-type|x-frame|referrer-policy)'`
 

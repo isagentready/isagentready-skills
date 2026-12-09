@@ -1,11 +1,14 @@
 # Server Configurations for All Security Headers
 
-Copy-paste configs that add the security headers at once. Each config passes the header checkpoints of the IsAgentReady.com Security & Trust category.
+Copy-paste configs that add the security headers at once. Each config starts safe on a production site:
+
+- The CSP starts in report-only mode, so it does not block scripts. Checkpoint 5.4 passes only after you change it to `Content-Security-Policy` when the reports are clean.
+- HSTS has no `preload`. Browsers keep HSTS for the full `max-age`, and a preload list entry is slow to remove. Keep `includeSubDomains` and add `preload` only when every subdomain serves HTTPS.
 
 **Protections included in every config:**
 1. HTTPS redirect (where applicable)
 2. Strict-Transport-Security (HSTS) header
-3. Content-Security-Policy (CSP) header
+3. Content-Security-Policy (CSP) header, in report-only mode first
 4. X-Content-Type-Options header
 5. X-Frame-Options header
 6. Referrer-Policy header
@@ -32,10 +35,10 @@ server {
     # --- Security Headers ---
 
     # HSTS
-    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains; preload" always;
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
 
     # CSP: adjust script-src/style-src for your site
-    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'" always;
+    add_header Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'" always;
 
     # X-Content-Type-Options
     add_header X-Content-Type-Options "nosniff" always;
@@ -75,10 +78,10 @@ RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 # --- Security Headers ---
 
 # HSTS
-Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
 
 # CSP: adjust for your site
-Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'"
+Header always set Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'"
 
 # X-Content-Type-Options
 Header always set X-Content-Type-Options "nosniff"
@@ -107,10 +110,10 @@ example.com {
     # --- Security Headers ---
     header {
         # HSTS
-        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
 
         # CSP: adjust for your site
-        Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'"
+        Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'"
 
         # X-Content-Type-Options
         X-Content-Type-Options "nosniff"
@@ -141,10 +144,10 @@ example.com {
       "headers": [
         {
           "key": "Strict-Transport-Security",
-          "value": "max-age=31536000; includeSubDomains; preload"
+          "value": "max-age=31536000; includeSubDomains"
         },
         {
-          "key": "Content-Security-Policy",
+          "key": "Content-Security-Policy-Report-Only",
           "value": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://*.vercel-insights.com https://*.vercel-analytics.com; frame-ancestors 'none'; object-src 'none'; base-uri 'self'"
         },
         {
@@ -175,8 +178,8 @@ Create a `_headers` file in your publish directory:
 
 ```
 /*
-  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
@@ -188,8 +191,8 @@ Or in `netlify.toml`:
 [[headers]]
   for = "/*"
   [headers.values]
-    Strict-Transport-Security = "max-age=31536000; includeSubDomains; preload"
-    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    Content-Security-Policy-Report-Only = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'"
     X-Content-Type-Options = "nosniff"
     X-Frame-Options = "DENY"
     Referrer-Policy = "strict-origin-when-cross-origin"
@@ -213,12 +216,12 @@ async function handleRequest(request) {
   // HSTS
   newResponse.headers.set(
     'Strict-Transport-Security',
-    'max-age=31536000; includeSubDomains; preload'
+    'max-age=31536000; includeSubDomains'
   );
 
   // CSP: adjust for your site
   newResponse.headers.set(
-    'Content-Security-Policy',
+    'Content-Security-Policy-Report-Only',
     "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'"
   );
 
@@ -255,11 +258,11 @@ app.use(helmet({
   // HSTS
   hsts: {
     maxAge: 31536000,
-    includeSubDomains: true,
-    preload: true
+    includeSubDomains: true
   },
   // CSP: adjust for your site
   contentSecurityPolicy: {
+    reportOnly: true,
     directives: {
       defaultSrc: ["'self'"],
       scriptSrc: ["'self'"],
@@ -286,8 +289,8 @@ app.listen(3000);
 **Without Helmet** (manual headers):
 ```javascript
 app.use((req, res, next) => {
-  res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
-  res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'");
+  res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  res.setHeader('Content-Security-Policy-Report-Only', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'");
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -309,10 +312,10 @@ const nextConfig = {
         headers: [
           {
             key: 'Strict-Transport-Security',
-            value: 'max-age=31536000; includeSubDomains; preload'
+            value: 'max-age=31536000; includeSubDomains'
           },
           {
-            key: 'Content-Security-Policy',
+            key: 'Content-Security-Policy-Report-Only',
             value: "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'"
           },
           {
@@ -355,7 +358,6 @@ CSRF_COOKIE_SECURE = True
 # HSTS
 SECURE_HSTS_SECONDS = 31536000
 SECURE_HSTS_INCLUDE_SUBDOMAINS = True
-SECURE_HSTS_PRELOAD = True
 
 # X-Content-Type-Options: enabled by default in Django
 SECURE_CONTENT_TYPE_NOSNIFF = True
@@ -381,7 +383,8 @@ MIDDLEWARE = [
     # ... rest of middleware
 ]
 
-# CSP
+# CSP: report-only first
+CSP_REPORT_ONLY = True
 CSP_DEFAULT_SRC = ("'self'",)
 CSP_SCRIPT_SRC = ("'self'",)
 CSP_STYLE_SRC = ("'self'", "'unsafe-inline'")
@@ -424,8 +427,8 @@ curl -sI https://example.com/ | grep -iE '(strict-transport|content-security|x-c
 
 Expected output (CORS line only appears if you set it):
 ```
-strict-transport-security: max-age=31536000; includeSubDomains; preload
-content-security-policy: default-src 'self'; script-src 'self'; ...
+strict-transport-security: max-age=31536000; includeSubDomains
+content-security-policy-report-only: default-src 'self'; script-src 'self'; ...
 x-content-type-options: nosniff
 x-frame-options: DENY
 referrer-policy: strict-origin-when-cross-origin

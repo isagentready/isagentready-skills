@@ -30,11 +30,13 @@ The scanner reads the first HTML response. It does not run JavaScript. JSON-LD t
 
 ## Instructions
 
-1. Get the failing checkpoints from the scan. Each result has a legacy id (`2.2`) and a stable id (`ia.organization-schema`).
+1. Get the failing checkpoints from the scan (`isagentready results <domain> --failing --json`, or the scan tool of the MCP server). Each result has a legacy id (`2.2`) and a stable id (`ia.organization-schema`).
 2. Go to the fix workflow with the anchor that is equal to the stable id.
 3. Adapt the example to the site. Replace `example.com` with the domain of the site.
 4. Validate with the [Schema.org Validator](https://validator.schema.org/) and run the verify command.
-5. Rescan with `isagentready results <domain> --checkpoint <stable-id>` or at [isagentready.com](https://isagentready.com).
+5. Rescan with `isagentready verify <stable-id> <domain> --rescan`. The server caches a scan for about 1 hour, so a plain `results` call can show the result from before the fix. You can also rescan at [isagentready.com](https://isagentready.com).
+
+Publish a document only for a function that the site has. Do not add an agent card, a payment manifest or markup for content that does not exist. Report that checkpoint as not applicable.
 
 If `$ARGUMENTS` is provided, use it as the URL to fix or as the checkpoint to fix.
 

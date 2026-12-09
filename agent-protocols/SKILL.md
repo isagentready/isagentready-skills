@@ -28,11 +28,13 @@ Many checkpoints apply only to a detected surface (API, MCP, commerce). A conten
 
 ## Instructions
 
-1. Get the failing checkpoints from the scan. Each result has a legacy id (`4.3`) and a stable id (`ia.a2a-agent-card`).
+1. Get the failing checkpoints from the scan (`isagentready results <domain> --failing --json`, or the scan tool of the MCP server). Each result has a legacy id (`4.3`) and a stable id (`ia.a2a-agent-card`).
 2. Go to the fix workflow with the anchor that is equal to the stable id.
 3. Adapt the example to the site. Replace `example.com` with the domain of the site.
 4. Serve each `/.well-known/*` document as `application/json`. Make sure that the WAF and CDN do not block it.
-5. Run the verify command. All verify commands are read-only. Then rescan with `isagentready results <domain> --checkpoint <stable-id>`.
+5. Run the verify command. All verify commands are read-only. Then rescan with `isagentready verify <stable-id> <domain> --rescan`. The server caches a scan for about 1 hour, so a plain `results` call can show the result from before the fix.
+
+Publish a document only for a function that the site has. Do not add an agent card, a payment manifest or markup for content that does not exist. Report that checkpoint as not applicable.
 
 If `$ARGUMENTS` is provided, use it as the URL to fix or as the checkpoint to fix.
 
