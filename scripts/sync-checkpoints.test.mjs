@@ -250,7 +250,7 @@ test("renderReference shows why, references, evidence source, applicability and 
 
 test("renderReference derives the rescan command when verify.rescan is missing", () => {
   const output = renderReference("ai-content-discovery", [definition({ verify: { command: null, expect: null } })], VERSION);
-  assert.match(output, /isagentready results \{domain\} --checkpoint ia\.robots-txt/);
+  assert.match(output, /isagentready verify ia\.robots-txt \{domain\} --rescan/);
 });
 
 test("renderReference marks the file as generated and lists anchors and verify commands", () => {

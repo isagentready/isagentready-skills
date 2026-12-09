@@ -293,7 +293,7 @@ There's a critical difference between a missing `alt` attribute and an empty `al
 <div style="background-image: url('decorative-line.svg')"></div>
 ```
 
-**Rule:** Every `<img>` MUST have an `alt` attribute. Decorative = `alt=""`. Content = descriptive text.
+**Rule:** Every `<img>` must have an `alt` attribute. Decorative = `alt=""`. Content = descriptive text.
 
 ---
 

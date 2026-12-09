@@ -56,7 +56,7 @@ const isRetired = (definition) => Boolean(definition.lifecycle?.retired);
 
 /** Returns the rescan command. The catalog files have no rescan field, so the command comes from the stable id when it is missing. */
 export const rescanCommand = (definition) =>
-  definition.verify?.rescan ?? `isagentready results {domain} --checkpoint ${definition.id}`;
+  definition.verify?.rescan ?? `isagentready verify ${definition.id} {domain} --rescan`;
 const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const capitalize = (value) => value.charAt(0).toUpperCase() + value.slice(1);
 

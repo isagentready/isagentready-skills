@@ -21,7 +21,7 @@ This is only 1 week. Score: **10/20** (partial credit).
 
 ### CORRECT
 ```
-Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+Strict-Transport-Security: max-age=31536000; includeSubDomains
 ```
 This is 1 year (31,536,000 seconds) with `includeSubDomains`. Score: **20/20**.
 
@@ -48,7 +48,7 @@ Result: partial credit, not full credit.
 
 ### CORRECT
 ```
-Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+Strict-Transport-Security: max-age=31536000; includeSubDomains
 ```
 Score: **20/20**.
 
@@ -234,7 +234,7 @@ By default, Nginx's `add_header` only sends headers on 2xx and 3xx responses. Er
 
 ### WRONG
 ```nginx
-add_header Strict-Transport-Security "max-age=31536000; includeSubDomains; preload";
+add_header Strict-Transport-Security "max-age=31536000; includeSubDomains";
 add_header X-Content-Type-Options "nosniff";
 add_header X-Frame-Options "DENY";
 add_header Referrer-Policy "strict-origin-when-cross-origin";
@@ -243,7 +243,7 @@ Headers only appear on 200 OK responses. A 404 page or 500 error won't have any 
 
 ### CORRECT
 ```nginx
-add_header Strict-Transport-Security "max-age=31536000; includeSubDomains; preload" always;
+add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
 add_header X-Content-Type-Options "nosniff" always;
 add_header X-Frame-Options "DENY" always;
 add_header Referrer-Policy "strict-origin-when-cross-origin" always;

@@ -115,7 +115,7 @@ Each skill contains:
 
 ## Methodology
 
-The skills match one IsAgentReady methodology version. Under methodology `2027-01`, the scanner runs an access gate and scores four headline categories: Access and discovery, Readable content, Interaction, and Agent interfaces (when advertised). The five skill directories above group fix workflows by domain topic. Each SKILL.md states its synced methodology version and links to the [methodology](https://isagentready.com/en/methodology). IsAgentReady.com aligns the methodology with the open [agentready.org](https://www.agentready.org/) spec.
+The skills match one IsAgentReady methodology version. The scanner scores five weighted categories, and each skill directory above covers one category. Each SKILL.md states its synced methodology version and links to the [methodology](https://isagentready.com/en/methodology). IsAgentReady.com aligns the methodology with the open [agentready.org](https://www.agentready.org/) spec.
 
 - **Stage**: Find, Read or Act.
 - **Strength**: MUST, SHOULD or MAY. Strength is a spec value and does not change the score.
