@@ -6,7 +6,7 @@
       "name": "robots.txt present",
       "verify": {
         "command": "curl -sf https://{domain}/robots.txt",
-        "rescan": "isagentready results {domain} --checkpoint ia.robots-txt",
+        "rescan": "isagentready verify ia.robots-txt {domain} --rescan",
         "expect": "HTTP 200 with a text body that contains a User-agent line"
       },
       "fix": {
@@ -111,7 +111,7 @@
       "name": "AI crawler directives",
       "verify": {
         "command": "curl -sf https://{domain}/robots.txt",
-        "rescan": "isagentready results {domain} --checkpoint ia.ai-crawler-directives",
+        "rescan": "isagentready verify ia.ai-crawler-directives {domain} --rescan",
         "expect": "No Disallow: / rule applies to GPTBot, ClaudeBot or the * group"
       },
       "fix": {
@@ -220,7 +220,7 @@
       "name": "XML sitemap",
       "verify": {
         "command": "curl -sf https://{domain}/sitemap.xml",
-        "rescan": "isagentready results {domain} --checkpoint ia.xml-sitemap",
+        "rescan": "isagentready verify ia.xml-sitemap {domain} --rescan",
         "expect": "HTTP 200 with an XML body that contains urlset or sitemapindex"
       },
       "fix": {
@@ -317,7 +317,7 @@
       "name": "llms.txt",
       "verify": {
         "command": "curl -sf https://{domain}/llms.txt",
-        "rescan": "isagentready results {domain} --checkpoint ia.llms-txt",
+        "rescan": "isagentready verify ia.llms-txt {domain} --rescan",
         "expect": "HTTP 200 with a Markdown body that starts with an H1 and contains links"
       },
       "fix": {
@@ -419,7 +419,7 @@
       "name": "Meta robots / X-Robots-Tag",
       "verify": {
         "command": "curl -sI https://{domain}/",
-        "rescan": "isagentready results {domain} --checkpoint ia.meta-robots",
+        "rescan": "isagentready verify ia.meta-robots {domain} --rescan",
         "expect": "No X-Robots-Tag header with noindex, noai or nosnippet"
       },
       "fix": {
@@ -513,7 +513,7 @@
       "name": "Content freshness signals",
       "verify": {
         "command": null,
-        "rescan": "isagentready results {domain} --checkpoint ia.content-freshness",
+        "rescan": "isagentready verify ia.content-freshness {domain} --rescan",
         "expect": null
       },
       "fix": {
@@ -612,7 +612,7 @@
       "name": "Content negotiation (text/markdown)",
       "verify": {
         "command": "curl -s -o /dev/null -w '%{content_type}\\n' -H 'Accept: text/markdown' https://{domain}/",
-        "rescan": "isagentready results {domain} --checkpoint ia.markdown-negotiation",
+        "rescan": "isagentready verify ia.markdown-negotiation {domain} --rescan",
         "expect": "text/markdown"
       },
       "fix": {
@@ -720,7 +720,7 @@
       "name": "HTTP bot accessibility",
       "verify": {
         "command": "curl -s -o /dev/null -w '%{http_code}\\n' -A 'GPTBot/1.0' https://{domain}/",
-        "rescan": "isagentready results {domain} --checkpoint ia.bot-accessibility",
+        "rescan": "isagentready verify ia.bot-accessibility {domain} --rescan",
         "expect": "200"
       },
       "fix": {
@@ -824,7 +824,7 @@
       "name": "Link response headers",
       "verify": {
         "command": "curl -sI https://{domain}/",
-        "rescan": "isagentready results {domain} --checkpoint ia.link-headers",
+        "rescan": "isagentready verify ia.link-headers {domain} --rescan",
         "expect": "A Link header with rel api-catalog, service-desc or service-doc"
       },
       "fix": {
@@ -939,7 +939,7 @@
       "name": "Content-Usage preferences",
       "verify": {
         "command": "curl -sf https://{domain}/robots.txt",
-        "rescan": "isagentready results {domain} --checkpoint ia.content-usage",
+        "rescan": "isagentready verify ia.content-usage {domain} --rescan",
         "expect": "A Content-Usage line with valid AIPREF vocabulary"
       },
       "fix": {
@@ -1036,7 +1036,7 @@
       "name": "AGENTS.md agent guide",
       "verify": {
         "command": "curl -sf https://{domain}/AGENTS.md",
-        "rescan": "isagentready results {domain} --checkpoint ia.agents-md",
+        "rescan": "isagentready verify ia.agents-md {domain} --rescan",
         "expect": "HTTP 200 with a Markdown guide"
       },
       "fix": {
@@ -1121,7 +1121,7 @@
       "name": "Agent content contracts",
       "verify": {
         "command": "curl -sf https://{domain}/pricing.md",
-        "rescan": "isagentready results {domain} --checkpoint ia.agent-content-contracts",
+        "rescan": "isagentready verify ia.agent-content-contracts {domain} --rescan",
         "expect": "HTTP 200 with a Markdown body (run the same command for /auth.md)"
       },
       "fix": {
@@ -1225,7 +1225,7 @@
       "name": "Soft-404 hygiene",
       "verify": {
         "command": "curl -s -o /dev/null -w '%{http_code}\\n' https://{domain}/isagentready-missing-check",
-        "rescan": "isagentready results {domain} --checkpoint ia.soft-404",
+        "rescan": "isagentready verify ia.soft-404 {domain} --rescan",
         "expect": "404 or 410"
       },
       "fix": {
@@ -1331,7 +1331,7 @@
       "name": "DNS-AID agent records",
       "verify": {
         "command": "curl -sf -H 'accept: application/dns-json' 'https://cloudflare-dns.com/dns-query?name=_index._agents.{domain}&type=SVCB' | jq -e '.Answer | length > 0'",
-        "rescan": "isagentready results {domain} --checkpoint ia.dns-aid",
+        "rescan": "isagentready verify ia.dns-aid {domain} --rescan",
         "expect": "exit code 0"
       },
       "fix": {
@@ -1421,7 +1421,7 @@
       "name": "First-party pricing page",
       "verify": {
         "command": "curl -sL https://{domain}/pricing | grep -Eo '[$€£][0-9]+' | head -1",
-        "rescan": "isagentready results {domain} --checkpoint ia.pricing-page",
+        "rescan": "isagentready verify ia.pricing-page {domain} --rescan",
         "expect": "a price such as $19"
       },
       "fix": {
@@ -1524,7 +1524,7 @@
       "name": "JSON-LD present",
       "verify": {
         "command": null,
-        "rescan": "isagentready results {domain} --checkpoint ia.json-ld",
+        "rescan": "isagentready verify ia.json-ld {domain} --rescan",
         "expect": null
       },
       "fix": {
@@ -1633,7 +1633,7 @@
       "name": "Organization / WebSite schema",
       "verify": {
         "command": null,
-        "rescan": "isagentready results {domain} --checkpoint ia.organization-schema",
+        "rescan": "isagentready verify ia.organization-schema {domain} --rescan",
         "expect": null
       },
       "fix": {
@@ -1732,7 +1732,7 @@
       "name": "High-value schema types",
       "verify": {
         "command": null,
-        "rescan": "isagentready results {domain} --checkpoint ia.high-value-schema",
+        "rescan": "isagentready verify ia.high-value-schema {domain} --rescan",
         "expect": null
       },
       "fix": {
@@ -1834,7 +1834,7 @@
       "name": "Entity linking via @id",
       "verify": {
         "command": null,
-        "rescan": "isagentready results {domain} --checkpoint ia.entity-linking",
+        "rescan": "isagentready verify ia.entity-linking {domain} --rescan",
         "expect": null
       },
       "fix": {
@@ -1933,7 +1933,7 @@
       "name": "BreadcrumbList markup",
       "verify": {
         "command": null,
-        "rescan": "isagentready results {domain} --checkpoint ia.breadcrumb-list",
+        "rescan": "isagentready verify ia.breadcrumb-list {domain} --rescan",
         "expect": null
       },
       "fix": {
@@ -2011,7 +2011,7 @@
       "name": "Schema validation",
       "verify": {
         "command": null,
-        "rescan": "isagentready results {domain} --checkpoint ia.schema-validation",
+        "rescan": "isagentready verify ia.schema-validation {domain} --rescan",
         "expect": null
       },
       "fix": {
@@ -2117,7 +2117,7 @@
       "name": "FAQPage schema",
       "verify": {
         "command": null,
-        "rescan": "isagentready results {domain} --checkpoint ia.faq-schema",
+        "rescan": "isagentready verify ia.faq-schema {domain} --rescan",
         "expect": null
       },
       "fix": {
@@ -2213,7 +2213,7 @@
       "name": "Author attribution",
       "verify": {
         "command": null,
-        "rescan": "isagentready results {domain} --checkpoint ia.author-attribution",
+        "rescan": "isagentready verify ia.author-attribution {domain} --rescan",
         "expect": null
       },
       "fix": {
@@ -2314,7 +2314,7 @@
       "name": "Trust anchor pages",
       "verify": {
         "command": "curl -s -o /dev/null -w '%{http_code}\\n' https://{domain}/contact",
-        "rescan": "isagentready results {domain} --checkpoint ia.trust-pages",
+        "rescan": "isagentready verify ia.trust-pages {domain} --rescan",
         "expect": "200 (run the same command for /about and /privacy)"
       },
       "fix": {
@@ -2414,7 +2414,7 @@
       "name": "Server-side rendered content",
       "verify": {
         "command": "curl -sf https://{domain}/",
-        "rescan": "isagentready results {domain} --checkpoint ia.server-rendered-content",
+        "rescan": "isagentready verify ia.server-rendered-content {domain} --rescan",
         "expect": "The HTML response contains the main headings and body text"
       },
       "fix": {
@@ -2519,7 +2519,7 @@
       "name": "Heading hierarchy",
       "verify": {
         "command": null,
-        "rescan": "isagentready results {domain} --checkpoint ia.heading-hierarchy",
+        "rescan": "isagentready verify ia.heading-hierarchy {domain} --rescan",
         "expect": null
       },
       "fix": {
@@ -2616,7 +2616,7 @@
       "name": "Semantic HTML elements",
       "verify": {
         "command": null,
-        "rescan": "isagentready results {domain} --checkpoint ia.semantic-html",
+        "rescan": "isagentready verify ia.semantic-html {domain} --rescan",
         "expect": null
       },
       "fix": {
@@ -2709,7 +2709,7 @@
       "name": "Landmarks and ARIA",
       "verify": {
         "command": null,
-        "rescan": "isagentready results {domain} --checkpoint ia.landmarks-aria",
+        "rescan": "isagentready verify ia.landmarks-aria {domain} --rescan",
         "expect": null
       },
       "fix": {
@@ -2801,7 +2801,7 @@
       "name": "Image alt text",
       "verify": {
         "command": null,
-        "rescan": "isagentready results {domain} --checkpoint ia.image-alt",
+        "rescan": "isagentready verify ia.image-alt {domain} --rescan",
         "expect": null
       },
       "fix": {
@@ -2892,7 +2892,7 @@
       "name": "Language attribute",
       "verify": {
         "command": "curl -sf https://{domain}/",
-        "rescan": "isagentready results {domain} --checkpoint ia.lang-attribute",
+        "rescan": "isagentready verify ia.lang-attribute {domain} --rescan",
         "expect": "The html element has a lang attribute"
       },
       "fix": {
@@ -2976,7 +2976,7 @@
       "name": "Descriptive link texts",
       "verify": {
         "command": null,
-        "rescan": "isagentready results {domain} --checkpoint ia.link-text",
+        "rescan": "isagentready verify ia.link-text {domain} --rescan",
         "expect": null
       },
       "fix": {
@@ -3069,7 +3069,7 @@
       "name": "Question-based headings",
       "verify": {
         "command": null,
-        "rescan": "isagentready results {domain} --checkpoint ia.question-headings",
+        "rescan": "isagentready verify ia.question-headings {domain} --rescan",
         "expect": null
       },
       "fix": {
@@ -3139,7 +3139,7 @@
       "name": "Form label coverage",
       "verify": {
         "command": null,
-        "rescan": "isagentready results {domain} --checkpoint ia.form-labels",
+        "rescan": "isagentready verify ia.form-labels {domain} --rescan",
         "expect": null
       },
       "fix": {
@@ -3231,7 +3231,7 @@
       "name": "Form field autocomplete",
       "verify": {
         "command": null,
-        "rescan": "isagentready results {domain} --checkpoint ia.form-autocomplete",
+        "rescan": "isagentready verify ia.form-autocomplete {domain} --rescan",
         "expect": null
       },
       "fix": {
@@ -3316,7 +3316,7 @@
       "name": "Keyboard navigability",
       "verify": {
         "command": null,
-        "rescan": "isagentready results {domain} --checkpoint ia.keyboard-navigation",
+        "rescan": "isagentready verify ia.keyboard-navigation {domain} --rescan",
         "expect": null
       },
       "fix": {
@@ -3406,7 +3406,7 @@
       "name": "Document title",
       "verify": {
         "command": "curl -sf https://{domain}/",
-        "rescan": "isagentready results {domain} --checkpoint ia.document-title",
+        "rescan": "isagentready verify ia.document-title {domain} --rescan",
         "expect": "The head contains a non-empty title element"
       },
       "fix": {
@@ -3494,7 +3494,7 @@
       "name": "Button accessible names",
       "verify": {
         "command": null,
-        "rescan": "isagentready results {domain} --checkpoint ia.button-names",
+        "rescan": "isagentready verify ia.button-names {domain} --rescan",
         "expect": null
       },
       "fix": {
@@ -3577,7 +3577,7 @@
       "name": "aria-hidden misuse",
       "verify": {
         "command": null,
-        "rescan": "isagentready results {domain} --checkpoint ia.aria-hidden",
+        "rescan": "isagentready verify ia.aria-hidden {domain} --rescan",
         "expect": null
       },
       "fix": {
@@ -3667,7 +3667,7 @@
       "name": "Dynamic widget state",
       "verify": {
         "command": null,
-        "rescan": "isagentready results {domain} --checkpoint ia.widget-state",
+        "rescan": "isagentready verify ia.widget-state {domain} --rescan",
         "expect": null
       },
       "fix": {
@@ -3762,7 +3762,7 @@
       "name": "Page token budget",
       "verify": {
         "command": null,
-        "rescan": "isagentready results {domain} --checkpoint ia.page-token-budget",
+        "rescan": "isagentready verify ia.page-token-budget {domain} --rescan",
         "expect": null
       },
       "fix": {
@@ -3832,7 +3832,7 @@
       "name": "WebMCP declarative API",
       "verify": {
         "command": "curl -sf https://{domain}/",
-        "rescan": "isagentready results {domain} --checkpoint ia.webmcp-declarative",
+        "rescan": "isagentready verify ia.webmcp-declarative {domain} --rescan",
         "expect": "The HTML contains a form with toolname and tooldescription attributes"
       },
       "fix": {
@@ -3927,7 +3927,7 @@
       "name": "WebMCP manifest",
       "verify": {
         "command": null,
-        "rescan": "isagentready results {domain} --checkpoint ia.webmcp-manifest",
+        "rescan": "isagentready verify ia.webmcp-manifest {domain} --rescan",
         "expect": null
       },
       "fix": {
@@ -3996,7 +3996,7 @@
       "name": "A2A Agent Card",
       "verify": {
         "command": "curl -sf https://{domain}/.well-known/agent-card.json | jq -e '.name and .url'",
-        "rescan": "isagentready results {domain} --checkpoint ia.a2a-agent-card",
+        "rescan": "isagentready verify ia.a2a-agent-card {domain} --rescan",
         "expect": "exit code 0"
       },
       "fix": {
@@ -4086,7 +4086,7 @@
       "name": "MCP discovery",
       "verify": {
         "command": "curl -sf https://{domain}/.well-known/mcp/server-card.json | jq -e '.serverInfo.name or .name'",
-        "rescan": "isagentready results {domain} --checkpoint ia.mcp-discovery",
+        "rescan": "isagentready verify ia.mcp-discovery {domain} --rescan",
         "expect": "exit code 0"
       },
       "fix": {
@@ -4187,7 +4187,7 @@
       "name": "OpenAPI / API docs",
       "verify": {
         "command": "curl -sf https://{domain}/openapi.json | jq -e '.openapi | startswith(\"3.\")'",
-        "rescan": "isagentready results {domain} --checkpoint ia.openapi",
+        "rescan": "isagentready verify ia.openapi {domain} --rescan",
         "expect": "exit code 0"
       },
       "fix": {
@@ -4290,7 +4290,7 @@
       "name": "agents.json",
       "verify": {
         "command": "curl -sf https://{domain}/.well-known/agents.json | jq -e 'type == \"object\"'",
-        "rescan": "isagentready results {domain} --checkpoint ia.agents-json",
+        "rescan": "isagentready verify ia.agents-json {domain} --rescan",
         "expect": "exit code 0"
       },
       "fix": {
@@ -4373,7 +4373,7 @@
       "name": "Declarative form quality",
       "verify": {
         "command": null,
-        "rescan": "isagentready results {domain} --checkpoint ia.webmcp-form-quality",
+        "rescan": "isagentready verify ia.webmcp-form-quality {domain} --rescan",
         "expect": null
       },
       "fix": {
@@ -4468,7 +4468,7 @@
       "name": "Manifest tool schema quality",
       "verify": {
         "command": null,
-        "rescan": "isagentready results {domain} --checkpoint ia.webmcp-manifest-schema",
+        "rescan": "isagentready verify ia.webmcp-manifest-schema {domain} --rescan",
         "expect": null
       },
       "fix": {
@@ -4537,7 +4537,7 @@
       "name": "Interactive surface coverage",
       "verify": {
         "command": null,
-        "rescan": "isagentready results {domain} --checkpoint ia.interactive-surface-coverage",
+        "rescan": "isagentready verify ia.interactive-surface-coverage {domain} --rescan",
         "expect": null
       },
       "fix": {
@@ -4634,7 +4634,7 @@
       "name": "API Catalog (RFC 9727)",
       "verify": {
         "command": "curl -sf https://{domain}/.well-known/api-catalog | jq -e '.linkset | length > 0'",
-        "rescan": "isagentready results {domain} --checkpoint ia.api-catalog",
+        "rescan": "isagentready verify ia.api-catalog {domain} --rescan",
         "expect": "exit code 0"
       },
       "fix": {
@@ -4730,7 +4730,7 @@
       "name": "Agent Skills index",
       "verify": {
         "command": "curl -sf https://{domain}/.well-known/agent-skills/index.json | jq -e '.skills | length > 0'",
-        "rescan": "isagentready results {domain} --checkpoint ia.agent-skills-index",
+        "rescan": "isagentready verify ia.agent-skills-index {domain} --rescan",
         "expect": "exit code 0"
       },
       "fix": {
@@ -4824,7 +4824,7 @@
       "name": "x402 payments",
       "verify": {
         "command": null,
-        "rescan": "isagentready results {domain} --checkpoint ia.x402",
+        "rescan": "isagentready verify ia.x402 {domain} --rescan",
         "expect": null
       },
       "fix": {
@@ -4913,7 +4913,7 @@
       "name": "MPP (x-payment-info)",
       "verify": {
         "command": "curl -sf https://{domain}/openapi.json | jq -e '[.. | objects | has(\"x-payment-info\")] | any'",
-        "rescan": "isagentready results {domain} --checkpoint ia.mpp",
+        "rescan": "isagentready verify ia.mpp {domain} --rescan",
         "expect": "exit code 0"
       },
       "fix": {
@@ -4995,7 +4995,7 @@
       "name": "UCP",
       "verify": {
         "command": "curl -sf https://{domain}/.well-known/ucp | jq -e 'type == \"object\"'",
-        "rescan": "isagentready results {domain} --checkpoint ia.ucp",
+        "rescan": "isagentready verify ia.ucp {domain} --rescan",
         "expect": "exit code 0"
       },
       "fix": {
@@ -5086,7 +5086,7 @@
       "name": "ACP manifest",
       "verify": {
         "command": "curl -sf https://{domain}/.well-known/acp.json | jq -e 'type == \"object\"'",
-        "rescan": "isagentready results {domain} --checkpoint ia.acp-manifest",
+        "rescan": "isagentready verify ia.acp-manifest {domain} --rescan",
         "expect": "exit code 0"
       },
       "fix": {
@@ -5177,7 +5177,7 @@
       "name": "AP2",
       "verify": {
         "command": "curl -sf https://{domain}/.well-known/agent-card.json | jq -e '[.extensions[]?.uri | test(\"ap2\")] | any'",
-        "rescan": "isagentready results {domain} --checkpoint ia.ap2",
+        "rescan": "isagentready verify ia.ap2 {domain} --rescan",
         "expect": "exit code 0"
       },
       "fix": {
@@ -5264,7 +5264,7 @@
       "name": "OpenAPI actionability quality",
       "verify": {
         "command": "curl -sf https://{domain}/openapi.json | jq -e '[.paths[][] | objects | has(\"operationId\")] | all'",
-        "rescan": "isagentready results {domain} --checkpoint ia.openapi-quality",
+        "rescan": "isagentready verify ia.openapi-quality {domain} --rescan",
         "expect": "exit code 0"
       },
       "fix": {
@@ -5357,7 +5357,7 @@
       "name": "MCP server card quality",
       "verify": {
         "command": "curl -sf https://{domain}/.well-known/mcp/server-card.json | jq -e '.serverInfo and .transport and .capabilities'",
-        "rescan": "isagentready results {domain} --checkpoint ia.mcp-server-card",
+        "rescan": "isagentready verify ia.mcp-server-card {domain} --rescan",
         "expect": "exit code 0"
       },
       "fix": {
@@ -5449,7 +5449,7 @@
       "name": "Live OpenAPI verification",
       "verify": {
         "command": "curl -sf https://{domain}/openapi.json | jq -r '.paths | keys[]'",
-        "rescan": "isagentready results {domain} --checkpoint ia.openapi-live",
+        "rescan": "isagentready verify ia.openapi-live {domain} --rescan",
         "expect": "A list of paths. Call one documented GET path with curl to check it."
       },
       "fix": {
@@ -5538,7 +5538,7 @@
       "name": "Live MCP verification",
       "verify": {
         "command": null,
-        "rescan": "isagentready results {domain} --checkpoint ia.mcp-live",
+        "rescan": "isagentready verify ia.mcp-live {domain} --rescan",
         "expect": null
       },
       "fix": {
@@ -5629,7 +5629,7 @@
       "name": "AI Catalog",
       "verify": {
         "command": "curl -sS -D - https://{domain}/",
-        "rescan": "isagentready results {domain} --checkpoint ia.ai-catalog",
+        "rescan": "isagentready verify ia.ai-catalog {domain} --rescan",
         "expect": "The homepage head and HTTP Link header advertise the same catalog. Fetch that URL and check specVersion and valid entries; a link from llms.txt alone does not satisfy both advertisements."
       },
       "fix": {
@@ -5722,7 +5722,7 @@
       "name": "API error responses",
       "verify": {
         "command": "curl -s https://{domain}/api/isagentready-missing-check | jq -e '.status or .error'",
-        "rescan": "isagentready results {domain} --checkpoint ia.api-errors",
+        "rescan": "isagentready verify ia.api-errors {domain} --rescan",
         "expect": "exit code 0"
       },
       "fix": {
@@ -5805,7 +5805,7 @@
       "name": "API rate-limit headers",
       "verify": {
         "command": "curl -sI https://{domain}/api/",
-        "rescan": "isagentready results {domain} --checkpoint ia.api-rate-limits",
+        "rescan": "isagentready verify ia.api-rate-limits {domain} --rescan",
         "expect": "RateLimit or RateLimit-Policy headers"
       },
       "fix": {
@@ -5907,7 +5907,7 @@
       "name": "Developer docs discoverability",
       "verify": {
         "command": "curl -sI https://{domain}/docs",
-        "rescan": "isagentready results {domain} --checkpoint ia.developer-docs-link",
+        "rescan": "isagentready verify ia.developer-docs-link {domain} --rescan",
         "expect": "HTTP 200 for the documentation root"
       },
       "fix": {
@@ -6001,7 +6001,7 @@
       "name": "MCP Apps UI resources",
       "verify": {
         "command": null,
-        "rescan": "isagentready results {domain} --checkpoint ia.mcp-apps",
+        "rescan": "isagentready verify ia.mcp-apps {domain} --rescan",
         "expect": null
       },
       "fix": {
@@ -6096,7 +6096,7 @@
       "name": "NLWeb ask endpoint",
       "verify": {
         "command": "curl -s 'https://{domain}/ask?query=what+does+this+site+offer&streaming=false' | jq -e '.results | length > 0'",
-        "rescan": "isagentready results {domain} --checkpoint ia.nlweb-ask",
+        "rescan": "isagentready verify ia.nlweb-ask {domain} --rescan",
         "expect": "The HTTP answer contains schema.org results. Also verify the MCP handshake and read-only tools/list response includes the ask tool. Listing the tool does not prove equivalent answers or successful execution."
       },
       "fix": {
@@ -6201,7 +6201,7 @@
       "name": "Agent checkout",
       "verify": {
         "command": "curl -s https://{domain}/.well-known/acp.json | grep -q checkout_sessions",
-        "rescan": "isagentready results {domain} --checkpoint ia.agent-checkout",
+        "rescan": "isagentready verify ia.agent-checkout {domain} --rescan",
         "expect": "exit code 0"
       },
       "fix": {
@@ -6301,7 +6301,7 @@
       "name": "SDKs and CLI",
       "verify": {
         "command": "curl -sf https://{domain}/llms.txt",
-        "rescan": "isagentready results {domain} --checkpoint ia.sdk-cli",
+        "rescan": "isagentready verify ia.sdk-cli {domain} --rescan",
         "expect": "Follow both documentation links. Check that the SDK has a labeled registry link and the CLI has its own installation command. This does not verify installation or task execution."
       },
       "fix": {
@@ -6400,7 +6400,7 @@
       "name": "Agent task access",
       "verify": {
         "command": null,
-        "rescan": "isagentready results {domain} --checkpoint ia.agent-task-access",
+        "rescan": "isagentready verify ia.agent-task-access {domain} --rescan",
         "expect": null
       },
       "fix": {
@@ -6496,7 +6496,7 @@
       "name": "Docs pages that answer",
       "verify": {
         "command": "curl -sL https://{domain}/docs | grep -c 'class=\"language-'",
-        "rescan": "isagentready results {domain} --checkpoint ia.docs-answer",
+        "rescan": "isagentready verify ia.docs-answer {domain} --rescan",
         "expect": "a count above 0"
       },
       "fix": {
@@ -6604,7 +6604,7 @@
       "name": "HTTPS",
       "verify": {
         "command": "curl -sI https://{domain}/",
-        "rescan": "isagentready results {domain} --checkpoint ia.https",
+        "rescan": "isagentready verify ia.https {domain} --rescan",
         "expect": "A response without a TLS error"
       },
       "fix": {
@@ -6696,7 +6696,7 @@
       "name": "HSTS",
       "verify": {
         "command": "curl -sI https://{domain}/",
-        "rescan": "isagentready results {domain} --checkpoint ia.hsts",
+        "rescan": "isagentready verify ia.hsts {domain} --rescan",
         "expect": "A Strict-Transport-Security header with max-age=31536000 or higher"
       },
       "fix": {
@@ -6781,7 +6781,7 @@
       "name": "Content-Security-Policy",
       "verify": {
         "command": "curl -sI https://{domain}/",
-        "rescan": "isagentready results {domain} --checkpoint ia.csp",
+        "rescan": "isagentready verify ia.csp {domain} --rescan",
         "expect": "A Content-Security-Policy header"
       },
       "fix": {
@@ -6873,7 +6873,7 @@
       "name": "X-Content-Type-Options",
       "verify": {
         "command": "curl -sI https://{domain}/",
-        "rescan": "isagentready results {domain} --checkpoint ia.x-content-type-options",
+        "rescan": "isagentready verify ia.x-content-type-options {domain} --rescan",
         "expect": "X-Content-Type-Options: nosniff"
       },
       "fix": {
@@ -6953,7 +6953,7 @@
       "name": "X-Frame-Options / frame-ancestors",
       "verify": {
         "command": "curl -sI https://{domain}/",
-        "rescan": "isagentready results {domain} --checkpoint ia.frame-protection",
+        "rescan": "isagentready verify ia.frame-protection {domain} --rescan",
         "expect": "X-Frame-Options or a Content-Security-Policy with frame-ancestors"
       },
       "fix": {
@@ -7038,7 +7038,7 @@
       "name": "CORS",
       "verify": {
         "command": "curl -sI -H 'Origin: https://example.org' https://{domain}/",
-        "rescan": "isagentready results {domain} --checkpoint ia.cors",
+        "rescan": "isagentready verify ia.cors {domain} --rescan",
         "expect": "No Access-Control-Allow-Origin: * together with Access-Control-Allow-Credentials: true"
       },
       "fix": {
@@ -7125,7 +7125,7 @@
       "name": "Referrer-Policy",
       "verify": {
         "command": "curl -sI https://{domain}/",
-        "rescan": "isagentready results {domain} --checkpoint ia.referrer-policy",
+        "rescan": "isagentready verify ia.referrer-policy {domain} --rescan",
         "expect": "A Referrer-Policy header"
       },
       "fix": {
@@ -7205,7 +7205,7 @@
       "name": "Tool definition security",
       "verify": {
         "command": null,
-        "rescan": "isagentready results {domain} --checkpoint ia.tool-definition-security",
+        "rescan": "isagentready verify ia.tool-definition-security {domain} --rescan",
         "expect": null
       },
       "fix": {
@@ -7303,7 +7303,7 @@
       "name": "Auto-submit risk",
       "verify": {
         "command": null,
-        "rescan": "isagentready results {domain} --checkpoint ia.auto-submit-risk",
+        "rescan": "isagentready verify ia.auto-submit-risk {domain} --rescan",
         "expect": null
       },
       "fix": {
@@ -7389,7 +7389,7 @@
       "name": "OAuth discovery",
       "verify": {
         "command": "curl -sf https://{domain}/.well-known/oauth-authorization-server | jq -e '.issuer and .token_endpoint'",
-        "rescan": "isagentready results {domain} --checkpoint ia.oauth-discovery",
+        "rescan": "isagentready verify ia.oauth-discovery {domain} --rescan",
         "expect": "exit code 0"
       },
       "fix": {
@@ -7477,7 +7477,7 @@
       "name": "OAuth protected resource",
       "verify": {
         "command": "curl -sf https://{domain}/.well-known/oauth-protected-resource | jq -e '.resource and .authorization_servers'",
-        "rescan": "isagentready results {domain} --checkpoint ia.oauth-protected-resource",
+        "rescan": "isagentready verify ia.oauth-protected-resource {domain} --rescan",
         "expect": "exit code 0"
       },
       "fix": {
@@ -7567,7 +7567,7 @@
       "name": "Agent auth readiness",
       "verify": {
         "command": "curl -sf https://{domain}/auth.md",
-        "rescan": "isagentready results {domain} --checkpoint ia.agent-auth-readiness",
+        "rescan": "isagentready verify ia.agent-auth-readiness {domain} --rescan",
         "expect": "The documentation explains self-serve API-key creation and named scopes, or an OAuth flow with discoverable metadata, PKCE S256 and scopes. This check does not attempt authentication."
       },
       "fix": {
@@ -7677,7 +7677,7 @@
       "name": "Common Crawl presence",
       "verify": {
         "command": "curl -sf 'https://index.commoncrawl.org/collinfo.json' | jq -r '.[0].id'",
-        "rescan": "isagentready results {domain} --checkpoint ia.common-crawl-presence",
+        "rescan": "isagentready verify ia.common-crawl-presence {domain} --rescan",
         "expect": "The latest index id. Query that index for url={domain} to see the presence."
       },
       "fix": {
@@ -7760,7 +7760,7 @@
       "name": "Training crawler blocking",
       "verify": {
         "command": "curl -sf https://{domain}/robots.txt",
-        "rescan": "isagentready results {domain} --checkpoint ia.training-crawler-blocking",
+        "rescan": "isagentready verify ia.training-crawler-blocking {domain} --rescan",
         "expect": "User-agent groups for the training crawlers that match your policy"
       },
       "fix": {
@@ -7854,7 +7854,7 @@
       "name": "TDMRep declaration",
       "verify": {
         "command": "curl -sf https://{domain}/.well-known/tdmrep.json | jq -e 'type == \"array\"'",
-        "rescan": "isagentready results {domain} --checkpoint ia.tdmrep",
+        "rescan": "isagentready verify ia.tdmrep {domain} --rescan",
         "expect": "exit code 0"
       },
       "fix": {
@@ -7937,7 +7937,7 @@
       "name": "ai.txt policy",
       "verify": {
         "command": "curl -sf https://{domain}/ai.txt",
-        "rescan": "isagentready results {domain} --checkpoint ia.ai-txt",
+        "rescan": "isagentready verify ia.ai-txt {domain} --rescan",
         "expect": "HTTP 200 with a plain-text policy"
       },
       "fix": {
@@ -8020,7 +8020,7 @@
       "name": "Web Bot Auth",
       "verify": {
         "command": "curl -sf https://{domain}/.well-known/http-message-signatures-directory | jq -e '.keys | length > 0'",
-        "rescan": "isagentready results {domain} --checkpoint ia.web-bot-auth",
+        "rescan": "isagentready verify ia.web-bot-auth {domain} --rescan",
         "expect": "exit code 0"
       },
       "fix": {
