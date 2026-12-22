@@ -308,3 +308,86 @@ test("run reads the live endpoint and reports a missing endpoint", async () => {
   const notFound = async () => ({ ok: false, status: 404, json: async () => ({}) });
   assert.equal(await run(["--check", "--root", mkdtempSync(join(tmpdir(), "sync-"))], { ...quiet, fetch: notFound }), 2);
 });
+
+const retiredWithReplacement = definition({
+  id: "ia.semantic-html",
+  legacy_id: "3.3",
+  name: "Semantic HTML",
+  category: "semantics",
+  lifecycle: { retired: "2027-01", replaced_by: "ia.semantic-structure" },
+});
+const merged = definition({
+  id: "ia.semantic-structure",
+  legacy_id: "ia.semantic-structure",
+  name: "Semantic structure",
+  category: "semantics",
+  score_role: "core",
+  fix: { summary: "Use landmarks.", steps: [], skill: { name: "content-semantics", anchor: "ia.semantic-html" } },
+  verify: { command: null, expect: null, rescan: "isagentready results {domain} --checkpoint ia.semantic-html" },
+});
+const headings = definition({
+  id: "ia.heading-hierarchy",
+  legacy_id: "3.2",
+  name: "Heading hierarchy",
+  category: "semantics",
+  fix: { summary: "Fix headings.", steps: [], skill: { name: "content-semantics", anchor: "ia.heading-hierarchy" } },
+});
+const semantics = [retiredWithReplacement, merged, headings];
+const semanticsSkill = [
+  `Methodology version: \`${VERSION}\`. Methodology: https://isagentready.com/en/methodology`,
+  TABLE_START,
+  renderTable([merged, headings]),
+  TABLE_END,
+  '<a id="ia.heading-hierarchy"></a>',
+  "### 3.2 Heading hierarchy",
+  '<a id="ia.semantic-structure"></a>',
+  '<a id="ia.semantic-html"></a>',
+  "### Semantic structure",
+  "",
+].join("\n");
+const checkSemantics = (markdown) => checkSkill({ skill: "content-semantics", markdown, definitions: semantics, version: VERSION });
+
+test("validateDefinitions accepts a checkpoint without a numeric legacy id", () => {
+  assert.deepEqual(validateDefinitions(semantics), []);
+  const other = validateDefinitions([{ ...merged, legacy_id: "ia.other" }]);
+  assert.ok(other.some((error) => error.includes("legacy_id")));
+});
+
+test("validateDefinitions rejects an anchor that is no checkpoint of the catalog", () => {
+  const unknown = { ...merged, fix: { ...merged.fix, skill: { name: "content-semantics", anchor: "ia.nope" } } };
+  assert.ok(validateDefinitions([unknown]).some((error) => error.includes("fix.skill.anchor")));
+});
+
+test("renderTable puts a checkpoint without a numeric legacy id last and shows if it changes the score", () => {
+  const rows = renderTable([merged, headings]).split("\n");
+  assert.match(rows[2], /^\| 3\.2 \|/);
+  assert.match(rows[3], /^\| - \| \[`ia\.semantic-structure`\]\(#ia\.semantic-structure\) \| Semantic structure \| .* \| yes \|$/);
+});
+
+test("checkSkill accepts the anchor of a replaced checkpoint next to its replacement", () => {
+  assert.deepEqual(checkSemantics(semanticsSkill), []);
+});
+
+test("checkSkill fails when the anchor that the catalog names is missing", () => {
+  const errors = checkSemantics(semanticsSkill.replace('<a id="ia.semantic-html"></a>\n', ""));
+  assert.ok(errors.some((error) => error.includes('<a id="ia.semantic-html">')));
+});
+
+test("checkSkill fails when a text names a replaced checkpoint, or a checkpoint without a legacy id is missing", () => {
+  assert.ok(checkSemantics(`${semanticsSkill}\nSee ia.semantic-html.\n`).some((error) => error.includes("retired stable id")));
+  const markdown = semanticsSkill.replace(renderTable([merged, headings]), renderTable([headings]));
+  assert.ok(checkSemantics(markdown).some((error) => error.includes("misses active checkpoint ia.semantic-structure")));
+});
+
+test("checkSkill fails on the anchor of a retired checkpoint without a replacement", () => {
+  const markdown = `${validSkill()}\n<a id="ia.webmcp-manifest"></a>\n`;
+  assert.ok(check(markdown).some((error) => error.includes("ia.webmcp-manifest")));
+});
+
+test("renderReference names the checkpoint itself in the heading and in the rescan command", () => {
+  const output = renderReference("content-semantics", semantics, VERSION);
+  assert.match(output, /^### Semantic structure$/m);
+  assert.match(output, /Rescan: `isagentready verify ia\.semantic-structure \{domain\} --rescan`/);
+  assert.match(output, /^- Score: yes$/m);
+  assert.doesNotMatch(output, /ia\.semantic-html/);
+});
