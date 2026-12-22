@@ -1,12 +1,12 @@
 {
-  "count": 87,
+  "count": 86,
   "checkpoints": [
     {
       "id": "ia.robots-txt",
       "name": "robots.txt present",
       "verify": {
         "command": "curl -sf https://{domain}/robots.txt",
-        "rescan": "isagentready verify ia.robots-txt {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.robots-txt",
         "expect": "HTTP 200 with a text body that contains a User-agent line"
       },
       "fix": {
@@ -56,18 +56,19 @@
         "introduced": "2026-08-24",
         "revised": [
           "2026-09-02",
-          "2026-10-30"
+          "2026-10-30",
+          "2027-01"
         ],
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "standard",
       "evidence_source": {
         "title": "agentready.org AR-FIND-01",
         "url": "https://www.agentready.org/#reachable"
       },
-      "why": "robots.txt is the universal standard for telling crawlers what they can access. AI crawlers like GPTBot, ClaudeBot and Googlebot-Extended check this file first before crawling your site.",
+      "why": "robots.txt is the universal standard for telling crawlers what they can access. AI crawlers like GPTBot, ClaudeBot and OAI-SearchBot check this file first before crawling your site.",
       "profiles": [
         "ai_search_visibility"
       ],
@@ -111,13 +112,13 @@
       "name": "AI crawler directives",
       "verify": {
         "command": "curl -sf https://{domain}/robots.txt",
-        "rescan": "isagentready verify ia.ai-crawler-directives {domain} --rescan",
-        "expect": "No Disallow: / rule applies to GPTBot, ClaudeBot or the * group"
+        "rescan": "isagentready results {domain} --checkpoint ia.ai-crawler-directives",
+        "expect": "No Disallow: / rule applies to OAI-SearchBot, ChatGPT-User, Claude-SearchBot, Claude-User, PerplexityBot, Perplexity-User, Amazonbot or the * group"
       },
       "fix": {
         "steps": [
           {
-            "action": "Find the rules in robots.txt that block AI user agents such as GPTBot, ClaudeBot and PerplexityBot.",
+            "action": "Find the rules in robots.txt that block AI search and user agents such as OAI-SearchBot, Claude-SearchBot, PerplexityBot and ChatGPT-User. A training opt-out for GPTBot or ClaudeBot does not affect this checkpoint.",
             "order": 1,
             "language": null,
             "code_example": null
@@ -126,7 +127,7 @@
             "action": "Add an explicit Allow group for each AI user agent that may fetch your public pages.",
             "order": 2,
             "language": "text",
-            "code_example": "User-agent: GPTBot\nAllow: /\n\nUser-agent: ClaudeBot\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /"
+            "code_example": "User-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: Claude-SearchBot\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /"
           },
           {
             "action": "Keep Disallow rules only for private paths, for example /account.",
@@ -155,9 +156,9 @@
           "url": "https://www.rfc-editor.org/rfc/rfc9309"
         },
         {
-          "title": "OpenAI GPTBot documentation",
+          "title": "OpenAI crawlers and user agents",
           "kind": "guide",
-          "url": "https://platform.openai.com/docs/bots/gptbot"
+          "url": "https://developers.openai.com/api/docs/bots"
         }
       ],
       "stage": "find",
@@ -165,12 +166,13 @@
         "introduced": "2026-08-24",
         "revised": [
           "2026-09-02",
-          "2026-10-30"
+          "2026-10-30",
+          "2027-01"
         ],
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "standard",
       "evidence_source": {
         "title": "agentready.org AR-FIND-01",
@@ -189,13 +191,13 @@
         "nl": {
           "name": "AI-crawlerrichtlijnen",
           "steps": [
-            "Zoek de regels in robots.txt die AI-user-agents zoals GPTBot, ClaudeBot en PerplexityBot blokkeren.",
+            "Zoek de regels in robots.txt die AI-zoek- en gebruikersagents zoals OAI-SearchBot, Claude-SearchBot, PerplexityBot en ChatGPT-User blokkeren. Een training-opt-out voor GPTBot of ClaudeBot heeft geen invloed op dit checkpoint.",
             "Voeg een expliciete Allow-groep toe voor elke AI-user-agent die je publieke pagina's mag ophalen.",
-            "Houd Disallow-regels alleen voor privepaden, bijvoorbeeld /account."
+            "Houd Disallow-regels alleen voor privépaden, bijvoorbeeld /account."
           ],
           "why": "robots.txt bepaalt welke paden crawlers mogen ophalen. Dit checkpoint meet de toegang voor bekende AI-user-agents. Het zegt niets over toestemming voor training.",
           "fix_summary": "Geef de bekende AI-user-agents in robots.txt toegang tot je publieke pagina's.",
-          "verify_expect": "Geen regel Disallow: / geldt voor GPTBot, ClaudeBot of de groep *"
+          "verify_expect": "Geen regel Disallow: / geldt voor OAI-SearchBot, ChatGPT-User, Claude-SearchBot, Claude-User, PerplexityBot, Perplexity-User, Amazonbot of de groep *"
         }
       },
       "ar_practice_ids": [
@@ -220,7 +222,7 @@
       "name": "XML sitemap",
       "verify": {
         "command": "curl -sf https://{domain}/sitemap.xml",
-        "rescan": "isagentready verify ia.xml-sitemap {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.xml-sitemap",
         "expect": "HTTP 200 with an XML body that contains urlset or sitemapindex"
       },
       "fix": {
@@ -263,12 +265,13 @@
       "lifecycle": {
         "introduced": "2026-08-24",
         "revised": [
-          "2026-10-30"
+          "2026-10-30",
+          "2027-01"
         ],
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "standard",
       "evidence_source": {
         "title": "agentready.org AR-FIND-03",
@@ -317,7 +320,7 @@
       "name": "llms.txt",
       "verify": {
         "command": "curl -sf https://{domain}/llms.txt",
-        "rescan": "isagentready verify ia.llms-txt {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.llms-txt",
         "expect": "HTTP 200 with a Markdown body that starts with an H1 and contains links"
       },
       "fix": {
@@ -369,7 +372,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "emerging",
       "evidence_source": {
         "title": "agentready.org AR-READ-07",
@@ -419,7 +422,7 @@
       "name": "Meta robots / X-Robots-Tag",
       "verify": {
         "command": "curl -sI https://{domain}/",
-        "rescan": "isagentready verify ia.meta-robots {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.meta-robots",
         "expect": "No X-Robots-Tag header with noindex, noai or nosnippet"
       },
       "fix": {
@@ -464,13 +467,13 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "standard",
       "evidence_source": {
         "title": "agentready.org AR-FIND-01",
         "url": "https://www.agentready.org/#reachable"
       },
-      "why": "Meta robots tags and X-Robots-Tag headers control per-page indexing. Restrictive directives like noindex or noai prevent AI systems from using your content.",
+      "why": "Meta robots tags and X-Robots-Tag headers control per-page indexing. Restrictive directives like noindex or nosnippet can keep your content out of search results and AI answers.",
       "profiles": [
         "ai_search_visibility"
       ],
@@ -486,7 +489,7 @@
             "Zoek noindex, nofollow, nosnippet, noai of noimageai in meta robots-tags en in X-Robots-Tag-headers.",
             "Verwijder de richtlijnen van publieke pagina's, of zet index en follow."
           ],
-          "why": "Meta robots-tags en X-Robots-Tag-headers sturen de indexering per pagina. Richtlijnen zoals noindex of noai houden AI-systemen weg van je content.",
+          "why": "Meta robots-tags en X-Robots-Tag-headers sturen de indexering per pagina. Richtlijnen zoals noindex of nosnippet kunnen je content buiten zoekresultaten en AI-antwoorden houden.",
           "fix_summary": "Verwijder beperkende robots-richtlijnen van pagina's die agents moeten gebruiken.",
           "verify_expect": "Geen X-Robots-Tag-header met noindex, noai of nosnippet"
         }
@@ -513,7 +516,7 @@
       "name": "Content freshness signals",
       "verify": {
         "command": null,
-        "rescan": "isagentready verify ia.content-freshness {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.content-freshness",
         "expect": null
       },
       "fix": {
@@ -566,7 +569,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "emerging",
       "evidence_source": {
         "title": "Schema.org dateModified property",
@@ -612,7 +615,7 @@
       "name": "Content negotiation (text/markdown)",
       "verify": {
         "command": "curl -s -o /dev/null -w '%{content_type}\\n' -H 'Accept: text/markdown' https://{domain}/",
-        "rescan": "isagentready verify ia.markdown-negotiation {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.markdown-negotiation",
         "expect": "text/markdown"
       },
       "fix": {
@@ -670,7 +673,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "emerging",
       "evidence_source": {
         "title": "agentready.org AR-READ-09",
@@ -720,7 +723,7 @@
       "name": "HTTP bot accessibility",
       "verify": {
         "command": "curl -s -o /dev/null -w '%{http_code}\\n' -A 'GPTBot/1.0' https://{domain}/",
-        "rescan": "isagentready verify ia.bot-accessibility {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.bot-accessibility",
         "expect": "200"
       },
       "fix": {
@@ -769,12 +772,13 @@
       "lifecycle": {
         "introduced": "2026-08-24",
         "revised": [
-          "2026-10-30"
+          "2026-10-30",
+          "2027-01"
         ],
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "standard",
       "evidence_source": {
         "title": "agentready.org AR-FIND-01",
@@ -824,7 +828,7 @@
       "name": "Link response headers",
       "verify": {
         "command": "curl -sI https://{domain}/",
-        "rescan": "isagentready verify ia.link-headers {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.link-headers",
         "expect": "A Link header with rel api-catalog, service-desc or service-doc"
       },
       "fix": {
@@ -887,7 +891,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "emerging",
       "evidence_source": {
         "title": "agentready.org AR-FIND-04",
@@ -939,7 +943,7 @@
       "name": "Content-Usage preferences",
       "verify": {
         "command": "curl -sf https://{domain}/robots.txt",
-        "rescan": "isagentready verify ia.content-usage {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.content-usage",
         "expect": "A Content-Usage line with valid AIPREF vocabulary"
       },
       "fix": {
@@ -963,7 +967,7 @@
           "anchor": "ia.content-usage"
         }
       },
-      "category": "discovery",
+      "category": "training_exposure",
       "aggregate": null,
       "references": [
         {
@@ -991,7 +995,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "emerging",
       "evidence_source": {
         "title": "AIPREF Content-Usage attachment draft (work in progress)",
@@ -1001,8 +1005,8 @@
       "profiles": [
         "ai_search_visibility"
       ],
-      "score_role": "bonus",
-      "legacy_id": "1.10",
+      "score_role": "informational",
+      "legacy_id": "te.6",
       "ar_strengths": {},
       "i18n": {
         "nl": {
@@ -1036,7 +1040,7 @@
       "name": "AGENTS.md agent guide",
       "verify": {
         "command": "curl -sf https://{domain}/AGENTS.md",
-        "rescan": "isagentready verify ia.agents-md {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.agents-md",
         "expect": "HTTP 200 with a Markdown guide"
       },
       "fix": {
@@ -1073,10 +1077,10 @@
       "lifecycle": {
         "introduced": "2026-08-24",
         "revised": [],
-        "retired": null,
+        "retired": "2027-01",
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "emerging",
       "evidence_source": {
         "title": "AGENTS.md convention",
@@ -1121,7 +1125,7 @@
       "name": "Agent content contracts",
       "verify": {
         "command": "curl -sf https://{domain}/pricing.md",
-        "rescan": "isagentready verify ia.agent-content-contracts {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.agent-content-contracts",
         "expect": "HTTP 200 with a Markdown body (run the same command for /auth.md)"
       },
       "fix": {
@@ -1169,10 +1173,10 @@
       "lifecycle": {
         "introduced": "2026-08-24",
         "revised": [],
-        "retired": null,
+        "retired": "2027-01",
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "emerging",
       "evidence_source": {
         "title": "agentready.org AR-READ-11",
@@ -1225,7 +1229,7 @@
       "name": "Soft-404 hygiene",
       "verify": {
         "command": "curl -s -o /dev/null -w '%{http_code}\\n' https://{domain}/isagentready-missing-check",
-        "rescan": "isagentready verify ia.soft-404 {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.soft-404",
         "expect": "404 or 410"
       },
       "fix": {
@@ -1274,12 +1278,13 @@
       "lifecycle": {
         "introduced": "2026-08-25",
         "revised": [
-          "2026-10-30"
+          "2026-10-30",
+          "2027-01"
         ],
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "standard",
       "evidence_source": {
         "title": "agentready.org AR-READ-02",
@@ -1331,7 +1336,7 @@
       "name": "DNS-AID agent records",
       "verify": {
         "command": "curl -sf -H 'accept: application/dns-json' 'https://cloudflare-dns.com/dns-query?name=_index._agents.{domain}&type=SVCB' | jq -e '.Answer | length > 0'",
-        "rescan": "isagentready verify ia.dns-aid {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.dns-aid",
         "expect": "exit code 0"
       },
       "fix": {
@@ -1343,7 +1348,7 @@
             "code_example": "_index._agents.example.com. 3600 IN SVCB 1 agents.example.com. alpn=h2"
           },
           {
-            "action": "Add _mcp._agents and _a2a._agents records only for protocols that you serve.",
+            "action": "Let the index point to the registry of your agents, for example your AI Catalog.",
             "order": 2,
             "language": null,
             "code_example": null
@@ -1359,9 +1364,9 @@
       "aggregate": null,
       "references": [
         {
-          "title": "draft-mozleywilliams-dnsop-dnsaid: DNS for AI Discovery",
+          "title": "draft-mozleywilliams-dawn-dnsaid: DNS for AI Discovery",
           "kind": "spec",
-          "url": "https://datatracker.ietf.org/doc/draft-mozleywilliams-dnsop-dnsaid/"
+          "url": "https://datatracker.ietf.org/doc/draft-mozleywilliams-dawn-dnsaid/"
         },
         {
           "title": "RFC 9460: SVCB and HTTPS resource records",
@@ -1376,17 +1381,17 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "emerging",
       "evidence_source": {
-        "title": "draft-mozleywilliams-dnsop-dnsaid: DNS for AI Discovery",
-        "url": "https://datatracker.ietf.org/doc/draft-mozleywilliams-dnsop-dnsaid/"
+        "title": "draft-mozleywilliams-dawn-dnsaid: DNS for AI Discovery",
+        "url": "https://datatracker.ietf.org/doc/draft-mozleywilliams-dawn-dnsaid/"
       },
       "why": "DNS-AID publishes agent discovery pointers under the _agents DNS names. This checkpoint detects SVCB or HTTPS answers and accepts an index TXT fallback; it does not verify the advertised service.",
       "profiles": [
         "api_tool_readiness"
       ],
-      "score_role": "bonus",
+      "score_role": "informational",
       "legacy_id": "1.14",
       "ar_strengths": {},
       "i18n": {
@@ -1394,7 +1399,7 @@
           "name": "DNS-AID-agentrecords",
           "steps": [
             "Voeg een SVCB-record toe op _index._agents.<zone> dat naar je agentindex verwijst.",
-            "Voeg _mcp._agents- en _a2a._agents-records alleen toe voor protocollen die je aanbiedt."
+            "Laat de index verwijzen naar het register van je agents, bijvoorbeeld je AI Catalog."
           ],
           "why": "DNS-AID publiceert verwijzingen voor agentdiscovery onder de _agents-DNS-namen. Dit checkpoint zoekt SVCB- of HTTPS-antwoorden en accepteert een index-TXT als alternatief. Het controleert de geadverteerde service niet.",
           "fix_summary": "Publiceer een SVCB-record voor je agentindex onder _index._agents.",
@@ -1421,7 +1426,7 @@
       "name": "First-party pricing page",
       "verify": {
         "command": "curl -sL https://{domain}/pricing | grep -Eo '[$€£][0-9]+' | head -1",
-        "rescan": "isagentready verify ia.pricing-page {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.pricing-page",
         "expect": "a price such as $19"
       },
       "fix": {
@@ -1473,7 +1478,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "emerging",
       "evidence_source": {
         "title": "agentready.org AR-READ-11",
@@ -1524,7 +1529,7 @@
       "name": "JSON-LD present",
       "verify": {
         "command": null,
-        "rescan": "isagentready verify ia.json-ld {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.json-ld",
         "expect": null
       },
       "fix": {
@@ -1581,10 +1586,10 @@
       "lifecycle": {
         "introduced": "2026-08-24",
         "revised": [],
-        "retired": null,
-        "replaced_by": null
+        "retired": "2027-01",
+        "replaced_by": "ia.site-identity-schema"
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "standard",
       "evidence_source": {
         "title": "agentready.org AR-READ-08",
@@ -1633,7 +1638,7 @@
       "name": "Organization / WebSite schema",
       "verify": {
         "command": null,
-        "rescan": "isagentready verify ia.organization-schema {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.organization-schema",
         "expect": null
       },
       "fix": {
@@ -1680,10 +1685,10 @@
       "lifecycle": {
         "introduced": "2026-08-24",
         "revised": [],
-        "retired": null,
-        "replaced_by": null
+        "retired": "2027-01",
+        "replaced_by": "ia.site-identity-schema"
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "standard",
       "evidence_source": {
         "title": "agentready.org AR-READ-08",
@@ -1732,7 +1737,7 @@
       "name": "High-value schema types",
       "verify": {
         "command": null,
-        "rescan": "isagentready verify ia.high-value-schema {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.high-value-schema",
         "expect": null
       },
       "fix": {
@@ -1784,13 +1789,13 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "standard",
       "evidence_source": {
         "title": "agentready.org AR-READ-08",
         "url": "https://www.agentready.org/#read"
       },
-      "why": "Schema types such as Article, Product and FAQPage give agents typed entities to extract instead of free text. They also make the page eligible for rich results.",
+      "why": "Schema types such as Article, Product and FAQPage give agents typed entities to extract instead of free text. Some types, such as Product and Article, also make the page eligible for rich results in Google Search.",
       "profiles": [
         "ai_search_visibility",
         "agentic_commerce"
@@ -1807,7 +1812,7 @@
             "Bepaal het hoofdtype content van de pagina, bijvoorbeeld Product, Article of Event.",
             "Voeg JSON-LD van dat type toe met de verplichte properties."
           ],
-          "why": "Schematypes zoals Article, Product en FAQPage geven agents getypeerde entiteiten in plaats van vrije tekst. Ze maken de pagina ook geschikt voor rich results.",
+          "why": "Schematypes zoals Article, Product en FAQPage geven agents getypeerde entiteiten in plaats van vrije tekst. Sommige types, zoals Product en Article, maken de pagina ook geschikt voor rich results in Google Search.",
           "fix_summary": "Beschrijf de hoofdcontent van elke pagina met het passende schema.org-type.",
           "verify_expect": null
         }
@@ -1834,7 +1839,7 @@
       "name": "Entity linking via @id",
       "verify": {
         "command": null,
-        "rescan": "isagentready verify ia.entity-linking {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.entity-linking",
         "expect": null
       },
       "fix": {
@@ -1884,7 +1889,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "standard",
       "evidence_source": {
         "title": "agentready.org AR-READ-08",
@@ -1929,89 +1934,11 @@
       }
     },
     {
-      "id": "ia.breadcrumb-list",
-      "name": "BreadcrumbList markup",
-      "verify": {
-        "command": null,
-        "rescan": "isagentready verify ia.breadcrumb-list {domain} --rescan",
-        "expect": null
-      },
-      "fix": {
-        "steps": [
-          {
-            "action": "Add a BreadcrumbList with one ListItem per level.",
-            "order": 1,
-            "language": null,
-            "code_example": null
-          }
-        ],
-        "summary": "Add BreadcrumbList JSON-LD that matches the visible breadcrumb.",
-        "skill": {
-          "name": "structured-data",
-          "anchor": "ia.breadcrumb-list"
-        }
-      },
-      "category": "structured_data",
-      "aggregate": null,
-      "references": [
-        {
-          "title": "Schema.org BreadcrumbList",
-          "kind": "spec",
-          "url": "https://schema.org/BreadcrumbList"
-        }
-      ],
-      "stage": "read",
-      "lifecycle": {
-        "introduced": "2026-08-24",
-        "revised": [],
-        "retired": "2026-09-02",
-        "replaced_by": null
-      },
-      "methodology_version": "2026-10-30",
-      "evidence_tier": "standard",
-      "evidence_source": {
-        "title": "Schema.org BreadcrumbList",
-        "url": "https://schema.org/BreadcrumbList"
-      },
-      "why": "BreadcrumbList markup shows the site hierarchy to agents. This checkpoint is retired. Old reports still show it.",
-      "profiles": [
-        "ai_search_visibility"
-      ],
-      "score_role": "core",
-      "legacy_id": "2.5",
-      "ar_strengths": {},
-      "i18n": {
-        "nl": {
-          "name": "BreadcrumbList-markup",
-          "steps": [
-            "Voeg een BreadcrumbList toe met een ListItem per niveau."
-          ],
-          "why": "BreadcrumbList-markup toont de sitehierarchie aan agents. Dit checkpoint is gestopt. Oude rapporten tonen het nog.",
-          "fix_summary": "Voeg BreadcrumbList-JSON-LD toe die overeenkomt met de zichtbare breadcrumb.",
-          "verify_expect": null
-        }
-      },
-      "ar_practice_ids": [],
-      "strength": "SHOULD",
-      "ar_mapping": "none",
-      "evidence_type": "recommendation",
-      "detail_url": "https://isagentready.com/en/methodology/checkpoints/ia.breadcrumb-list",
-      "strength_source": "isagentready_policy",
-      "maturity": "recommended",
-      "applicability": {
-        "mode": "always",
-        "condition": null,
-        "surfaces": [
-          "website"
-        ]
-      }
-    },
-    {
       "id": "ia.schema-validation",
       "name": "Schema validation",
       "verify": {
         "command": null,
-        "rescan": "isagentready verify ia.schema-validation {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.schema-validation",
         "expect": null
       },
       "fix": {
@@ -2067,7 +1994,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "standard",
       "evidence_source": {
         "title": "agentready.org AR-READ-08",
@@ -2117,7 +2044,7 @@
       "name": "FAQPage schema",
       "verify": {
         "command": null,
-        "rescan": "isagentready verify ia.faq-schema {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.faq-schema",
         "expect": null
       },
       "fix": {
@@ -2164,7 +2091,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "standard",
       "evidence_source": {
         "title": "agentready.org AR-READ-08",
@@ -2213,7 +2140,7 @@
       "name": "Author attribution",
       "verify": {
         "command": null,
-        "rescan": "isagentready verify ia.author-attribution {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.author-attribution",
         "expect": null
       },
       "fix": {
@@ -2265,7 +2192,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "standard",
       "evidence_source": {
         "title": "agentready.org AR-READ-08",
@@ -2314,7 +2241,7 @@
       "name": "Trust anchor pages",
       "verify": {
         "command": "curl -s -o /dev/null -w '%{http_code}\\n' https://{domain}/contact",
-        "rescan": "isagentready verify ia.trust-pages {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.trust-pages",
         "expect": "200 (run the same command for /about and /privacy)"
       },
       "fix": {
@@ -2348,7 +2275,7 @@
       "aggregate": null,
       "references": [
         {
-          "title": "Google Search Quality Rater Guidelines: E-E-A-T and trust",
+          "title": "Google: Creating helpful, reliable, people-first content",
           "kind": "guide",
           "url": "https://developers.google.com/search/docs/fundamentals/creating-helpful-content"
         },
@@ -2362,15 +2289,16 @@
       "lifecycle": {
         "introduced": "2026-08-25",
         "revised": [
-          "2026-09-02"
+          "2026-09-02",
+          "2027-01"
         ],
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "standard",
       "evidence_source": {
-        "title": "Google Search Quality Rater Guidelines: E-E-A-T and trust",
+        "title": "Google: Creating helpful, reliable, people-first content",
         "url": "https://developers.google.com/search/docs/fundamentals/creating-helpful-content"
       },
       "why": "Agents check about, contact and privacy pages to verify a business is legitimate and to answer contact questions before recommending it. Thin or missing trust pages read as an anonymous site.",
@@ -2414,7 +2342,7 @@
       "name": "Server-side rendered content",
       "verify": {
         "command": "curl -sf https://{domain}/",
-        "rescan": "isagentready verify ia.server-rendered-content {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.server-rendered-content",
         "expect": "The HTML response contains the main headings and body text"
       },
       "fix": {
@@ -2466,7 +2394,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "standard",
       "evidence_source": {
         "title": "agentready.org AR-READ-01",
@@ -2519,7 +2447,7 @@
       "name": "Heading hierarchy",
       "verify": {
         "command": null,
-        "rescan": "isagentready verify ia.heading-hierarchy {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.heading-hierarchy",
         "expect": null
       },
       "fix": {
@@ -2566,7 +2494,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "standard",
       "evidence_source": {
         "title": "agentready.org AR-READ-03",
@@ -2616,7 +2544,7 @@
       "name": "Semantic HTML elements",
       "verify": {
         "command": null,
-        "rescan": "isagentready verify ia.semantic-html {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.semantic-html",
         "expect": null
       },
       "fix": {
@@ -2660,10 +2588,10 @@
         "revised": [
           "2026-09-02"
         ],
-        "retired": null,
-        "replaced_by": null
+        "retired": "2027-01",
+        "replaced_by": "ia.semantic-structure"
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "standard",
       "evidence_source": {
         "title": "MDN Semantics in HTML",
@@ -2709,7 +2637,7 @@
       "name": "Landmarks and ARIA",
       "verify": {
         "command": null,
-        "rescan": "isagentready verify ia.landmarks-aria {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.landmarks-aria",
         "expect": null
       },
       "fix": {
@@ -2753,10 +2681,10 @@
         "revised": [
           "2026-09-02"
         ],
-        "retired": null,
-        "replaced_by": null
+        "retired": "2027-01",
+        "replaced_by": "ia.semantic-structure"
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "standard",
       "evidence_source": {
         "title": "W3C Landmarks Pattern",
@@ -2801,7 +2729,7 @@
       "name": "Image alt text",
       "verify": {
         "command": null,
-        "rescan": "isagentready verify ia.image-alt {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.image-alt",
         "expect": null
       },
       "fix": {
@@ -2846,7 +2774,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "standard",
       "evidence_source": {
         "title": "WCAG Non-text Content",
@@ -2892,7 +2820,7 @@
       "name": "Language attribute",
       "verify": {
         "command": "curl -sf https://{domain}/",
-        "rescan": "isagentready verify ia.lang-attribute {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.lang-attribute",
         "expect": "The html element has a lang attribute"
       },
       "fix": {
@@ -2931,7 +2859,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "standard",
       "evidence_source": {
         "title": "MDN lang attribute",
@@ -2976,7 +2904,7 @@
       "name": "Descriptive link texts",
       "verify": {
         "command": null,
-        "rescan": "isagentready verify ia.link-text {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.link-text",
         "expect": null
       },
       "fix": {
@@ -3023,7 +2951,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "standard",
       "evidence_source": {
         "title": "WCAG Link Purpose (In Context)",
@@ -3065,81 +2993,11 @@
       }
     },
     {
-      "id": "ia.question-headings",
-      "name": "Question-based headings",
-      "verify": {
-        "command": null,
-        "rescan": "isagentready verify ia.question-headings {domain} --rescan",
-        "expect": null
-      },
-      "fix": {
-        "steps": [
-          {
-            "action": "Answer the question of each heading in the first sentence below it.",
-            "order": 1,
-            "language": null,
-            "code_example": null
-          }
-        ],
-        "summary": "Write headings as questions and answer each question in the first paragraph.",
-        "skill": {
-          "name": "content-semantics",
-          "anchor": "ia.question-headings"
-        }
-      },
-      "category": "semantics",
-      "aggregate": null,
-      "references": [],
-      "stage": "read",
-      "lifecycle": {
-        "introduced": "2026-08-24",
-        "revised": [],
-        "retired": "2026-09-02",
-        "replaced_by": null
-      },
-      "methodology_version": "2026-10-30",
-      "evidence_tier": "standard",
-      "evidence_source": null,
-      "why": "Question headings followed by a direct answer are easy for AI systems to quote. This checkpoint is retired. Old reports still show it.",
-      "profiles": [
-        "ai_search_visibility",
-        "browser_agent_usability"
-      ],
-      "score_role": "core",
-      "legacy_id": "3.8",
-      "ar_strengths": {},
-      "i18n": {
-        "nl": {
-          "name": "Koppen als vraag",
-          "steps": [
-            "Beantwoord de vraag van elke kop in de eerste zin eronder."
-          ],
-          "why": "Koppen als vraag met een direct antwoord zijn makkelijk te citeren voor AI-systemen. Dit checkpoint is gestopt. Oude rapporten tonen het nog.",
-          "fix_summary": "Schrijf koppen als vraag en beantwoord elke vraag in de eerste alinea.",
-          "verify_expect": null
-        }
-      },
-      "ar_practice_ids": [],
-      "strength": "MUST",
-      "ar_mapping": "none",
-      "evidence_type": "recommendation",
-      "detail_url": "https://isagentready.com/en/methodology/checkpoints/ia.question-headings",
-      "strength_source": "isagentready_policy",
-      "maturity": "essential",
-      "applicability": {
-        "mode": "always",
-        "condition": null,
-        "surfaces": [
-          "website"
-        ]
-      }
-    },
-    {
       "id": "ia.form-labels",
       "name": "Form label coverage",
       "verify": {
         "command": null,
-        "rescan": "isagentready verify ia.form-labels {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.form-labels",
         "expect": null
       },
       "fix": {
@@ -3186,7 +3044,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "standard",
       "evidence_source": {
         "title": "WCAG Labels or Instructions",
@@ -3231,7 +3089,7 @@
       "name": "Form field autocomplete",
       "verify": {
         "command": null,
-        "rescan": "isagentready verify ia.form-autocomplete {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.form-autocomplete",
         "expect": null
       },
       "fix": {
@@ -3272,7 +3130,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "standard",
       "evidence_source": {
         "title": "WHATWG Autofill",
@@ -3316,7 +3174,7 @@
       "name": "Keyboard navigability",
       "verify": {
         "command": null,
-        "rescan": "isagentready verify ia.keyboard-navigation {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.keyboard-navigation",
         "expect": null
       },
       "fix": {
@@ -3361,7 +3219,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "standard",
       "evidence_source": {
         "title": "MDN tabindex",
@@ -3406,7 +3264,7 @@
       "name": "Document title",
       "verify": {
         "command": "curl -sf https://{domain}/",
-        "rescan": "isagentready verify ia.document-title {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.document-title",
         "expect": "The head contains a non-empty title element"
       },
       "fix": {
@@ -3445,7 +3303,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "standard",
       "evidence_source": {
         "title": "agentready.org AR-READ-03",
@@ -3494,7 +3352,7 @@
       "name": "Button accessible names",
       "verify": {
         "command": null,
-        "rescan": "isagentready verify ia.button-names {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.button-names",
         "expect": null
       },
       "fix": {
@@ -3533,7 +3391,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "standard",
       "evidence_source": {
         "title": "WCAG Name, Role, Value",
@@ -3577,7 +3435,7 @@
       "name": "aria-hidden misuse",
       "verify": {
         "command": null,
-        "rescan": "isagentready verify ia.aria-hidden {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.aria-hidden",
         "expect": null
       },
       "fix": {
@@ -3622,7 +3480,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "standard",
       "evidence_source": {
         "title": "MDN aria-hidden",
@@ -3667,7 +3525,7 @@
       "name": "Dynamic widget state",
       "verify": {
         "command": null,
-        "rescan": "isagentready verify ia.widget-state {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.widget-state",
         "expect": null
       },
       "fix": {
@@ -3717,7 +3575,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "standard",
       "evidence_source": {
         "title": "WAI-ARIA Authoring Practices",
@@ -3758,81 +3616,11 @@
       }
     },
     {
-      "id": "ia.page-token-budget",
-      "name": "Page token budget",
-      "verify": {
-        "command": null,
-        "rescan": "isagentready verify ia.page-token-budget {domain} --rescan",
-        "expect": null
-      },
-      "fix": {
-        "steps": [
-          {
-            "action": "Remove inline scripts and styles that the content does not need.",
-            "order": 1,
-            "language": null,
-            "code_example": null
-          }
-        ],
-        "summary": "Keep the HTML of each page small and serve a Markdown version.",
-        "skill": {
-          "name": "content-semantics",
-          "anchor": "ia.page-token-budget"
-        }
-      },
-      "category": "semantics",
-      "aggregate": null,
-      "references": [],
-      "stage": "read",
-      "lifecycle": {
-        "introduced": "2026-08-25",
-        "revised": [],
-        "retired": "2026-09-02",
-        "replaced_by": null
-      },
-      "methodology_version": "2026-10-30",
-      "evidence_tier": "standard",
-      "evidence_source": null,
-      "why": "A large HTML page costs agents many tokens. This checkpoint is retired. Old reports still show it.",
-      "profiles": [
-        "ai_search_visibility",
-        "browser_agent_usability"
-      ],
-      "score_role": "core",
-      "legacy_id": "3.16",
-      "ar_strengths": {},
-      "i18n": {
-        "nl": {
-          "name": "Tokenbudget van de pagina",
-          "steps": [
-            "Verwijder inline scripts en styles die de content niet nodig heeft."
-          ],
-          "why": "Een grote HTML-pagina kost agents veel tokens. Dit checkpoint is gestopt. Oude rapporten tonen het nog.",
-          "fix_summary": "Houd de HTML van elke pagina klein en lever een Markdown-versie.",
-          "verify_expect": null
-        }
-      },
-      "ar_practice_ids": [],
-      "strength": "SHOULD",
-      "ar_mapping": "none",
-      "evidence_type": "recommendation",
-      "detail_url": "https://isagentready.com/en/methodology/checkpoints/ia.page-token-budget",
-      "strength_source": "isagentready_policy",
-      "maturity": "recommended",
-      "applicability": {
-        "mode": "always",
-        "condition": null,
-        "surfaces": [
-          "website"
-        ]
-      }
-    },
-    {
       "id": "ia.webmcp-declarative",
       "name": "WebMCP declarative API",
       "verify": {
         "command": "curl -sf https://{domain}/",
-        "rescan": "isagentready verify ia.webmcp-declarative {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.webmcp-declarative",
         "expect": "The HTML contains a form with toolname and tooldescription attributes"
       },
       "fix": {
@@ -3877,7 +3665,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "experimental",
       "evidence_source": {
         "title": "agentready.org AR-ACT-07",
@@ -3915,79 +3703,10 @@
       "strength_source": "agentready",
       "maturity": "emerging",
       "applicability": {
-        "mode": "detected_surface",
+        "mode": "always",
         "condition": null,
         "surfaces": [
-          "mcp"
-        ]
-      }
-    },
-    {
-      "id": "ia.webmcp-manifest",
-      "name": "WebMCP manifest",
-      "verify": {
-        "command": null,
-        "rescan": "isagentready verify ia.webmcp-manifest {domain} --rescan",
-        "expect": null
-      },
-      "fix": {
-        "steps": [
-          {
-            "action": "Remove /.well-known/webmcp.json and annotate the forms on the page.",
-            "order": 1,
-            "language": null,
-            "code_example": null
-          }
-        ],
-        "summary": "Use WebMCP form annotations or registerTool() instead of a manifest.",
-        "skill": {
-          "name": "agent-protocols",
-          "anchor": "ia.webmcp-manifest"
-        }
-      },
-      "category": "agent_protocols",
-      "aggregate": null,
-      "references": [],
-      "stage": "act",
-      "lifecycle": {
-        "introduced": "2026-08-24",
-        "revised": [],
-        "retired": "2026-08-27",
-        "replaced_by": "ia.webmcp-declarative"
-      },
-      "methodology_version": "2026-10-30",
-      "evidence_tier": "experimental",
-      "evidence_source": null,
-      "why": "No specification defines a WebMCP manifest and no agent reads one. This checkpoint is retired. Old reports still show it.",
-      "profiles": [
-        "api_tool_readiness"
-      ],
-      "score_role": "informational",
-      "legacy_id": "4.2",
-      "ar_strengths": {},
-      "i18n": {
-        "nl": {
-          "name": "WebMCP-manifest",
-          "steps": [
-            "Verwijder /.well-known/webmcp.json en annoteer de formulieren op de pagina."
-          ],
-          "why": "Geen specificatie definieert een WebMCP-manifest en geen agent leest het. Dit checkpoint is gestopt. Oude rapporten tonen het nog.",
-          "fix_summary": "Gebruik WebMCP-formulierannotaties of registerTool() in plaats van een manifest.",
-          "verify_expect": null
-        }
-      },
-      "ar_practice_ids": [],
-      "strength": "MAY",
-      "ar_mapping": "none",
-      "evidence_type": "recommendation",
-      "detail_url": "https://isagentready.com/en/methodology/checkpoints/ia.webmcp-manifest",
-      "strength_source": "isagentready_policy",
-      "maturity": "emerging",
-      "applicability": {
-        "mode": "detected_surface",
-        "condition": null,
-        "surfaces": [
-          "api"
+          "website"
         ]
       }
     },
@@ -3995,8 +3714,8 @@
       "id": "ia.a2a-agent-card",
       "name": "A2A Agent Card",
       "verify": {
-        "command": "curl -sf https://{domain}/.well-known/agent-card.json | jq -e '.name and .url'",
-        "rescan": "isagentready verify ia.a2a-agent-card {domain} --rescan",
+        "command": "curl -sf https://{domain}/.well-known/agent-card.json | jq -e 'all(.name, .description, .version; type == \"string\" and length > 0) and (.capabilities | type == \"object\" and length > 0) and any(.supportedInterfaces[]?; (.url | type == \"string\" and startswith(\"https://\")) and (.protocolBinding | IN(\"JSONRPC\", \"GRPC\", \"HTTP+JSON\")) and (.protocolVersion | type == \"string\" and length > 0))'",
+        "rescan": "isagentready results {domain} --checkpoint ia.a2a-agent-card",
         "expect": "exit code 0"
       },
       "fix": {
@@ -4005,7 +3724,7 @@
             "action": "Create /.well-known/agent-card.json with the required A2A 1.0 fields.",
             "order": 1,
             "language": "json",
-            "code_example": "{\n  \"name\": \"Example agent\",\n  \"description\": \"Answers questions about Example products\",\n  \"url\": \"https://example.com/a2a\",\n  \"version\": \"1.0.0\",\n  \"capabilities\": {\"streaming\": false},\n  \"supportedInterfaces\": [{\"url\": \"https://example.com/a2a\", \"protocolBinding\": \"JSONRPC\"}],\n  \"skills\": [{\"id\": \"search\", \"name\": \"Search\", \"description\": \"Search the catalog\"}]\n}"
+            "code_example": "{\n  \"name\": \"Example agent\",\n  \"description\": \"Answers questions about Example products\",\n  \"version\": \"1.0.0\",\n  \"capabilities\": {\"streaming\": false},\n  \"supportedInterfaces\": [{\"url\": \"https://example.com/a2a\", \"protocolBinding\": \"JSONRPC\", \"protocolVersion\": \"1.0\"}],\n  \"defaultInputModes\": [\"text/plain\"],\n  \"defaultOutputModes\": [\"text/plain\"],\n  \"skills\": [{\"id\": \"search\", \"name\": \"Search\", \"description\": \"Search the catalog\", \"tags\": [\"search\"]}]\n}"
           },
           {
             "action": "Serve the file as application/json with HTTP 200.",
@@ -4014,7 +3733,7 @@
             "code_example": null
           }
         ],
-        "summary": "Serve an A2A Agent Card with name, description, url, capabilities and supportedInterfaces.",
+        "summary": "Serve an A2A Agent Card with name, description, version, capabilities, supportedInterfaces, default input and output modes, and skills.",
         "skill": {
           "name": "agent-protocols",
           "anchor": "ia.a2a-agent-card"
@@ -4029,7 +3748,7 @@
           "url": "https://a2a-protocol.org/latest/specification/"
         }
       ],
-      "expected": "JSON document with name, description, url, capabilities",
+      "expected": "JSON document with name, description, version, capabilities and a supportedInterfaces entry with url, protocolBinding and protocolVersion",
       "stage": "act",
       "lifecycle": {
         "introduced": "2026-08-24",
@@ -4037,7 +3756,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "emerging",
       "evidence_source": {
         "title": "agentready.org AR-READ-06",
@@ -4060,7 +3779,7 @@
             "Lever het bestand als application/json met HTTP 200."
           ],
           "why": "Het Agent2Agent-protocol (A2A) maakt communicatie tussen agents mogelijk. Een Agent Card op /.well-known/agent-card.json beschrijft de mogelijkheden en de ondersteunde A2A-interfaces van de agent.",
-          "fix_summary": "Lever een A2A Agent Card met name, description, url, capabilities en supportedInterfaces.",
+          "fix_summary": "Lever een A2A Agent Card met name, description, version, capabilities, supportedInterfaces, standaard input- en outputmodi, en skills.",
           "verify_expect": "exitcode 0"
         }
       },
@@ -4074,10 +3793,10 @@
       "strength_source": "isagentready_policy",
       "maturity": "emerging",
       "applicability": {
-        "mode": "detected_surface",
+        "mode": "always",
         "condition": null,
         "surfaces": [
-          "api"
+          "website"
         ]
       }
     },
@@ -4085,26 +3804,26 @@
       "id": "ia.mcp-discovery",
       "name": "MCP discovery",
       "verify": {
-        "command": "curl -sf https://{domain}/.well-known/mcp/server-card.json | jq -e '.serverInfo.name or .name'",
-        "rescan": "isagentready verify ia.mcp-discovery {domain} --rescan",
+        "command": "curl -sf https://{domain}/mcp/server-card | jq -e 'all(.name, .version; type == \"string\" and length > 0) and any(.remotes[]?; .type == \"streamable-http\" and (.url | type == \"string\" and startswith(\"https://\")))'",
+        "rescan": "isagentready results {domain} --checkpoint ia.mcp-discovery",
         "expect": "exit code 0"
       },
       "fix": {
         "steps": [
           {
-            "action": "Create /.well-known/mcp/server-card.json with serverInfo.name and a transport.",
+            "action": "Publish the server card at the MCP endpoint followed by /server-card, for example https://example.com/mcp/server-card.",
             "order": 1,
             "language": "json",
-            "code_example": "{\n  \"serverInfo\": {\"name\": \"Example MCP\", \"version\": \"1.0.0\"},\n  \"transport\": {\"type\": \"streamable-http\", \"endpoint\": \"https://example.com/mcp\"}\n}"
+            "code_example": "{\n  \"$schema\": \"https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json\",\n  \"name\": \"com.example/docs\",\n  \"version\": \"1.0.0\",\n  \"description\": \"Search and read product docs.\",\n  \"remotes\": [{\"type\": \"streamable-http\", \"url\": \"https://example.com/mcp\"}]\n}"
           },
           {
-            "action": "Link the MCP endpoint from llms.txt and the AI Catalog.",
+            "action": "List the server card in the AI Catalog of the site and link the MCP endpoint from llms.txt.",
             "order": 2,
             "language": null,
             "code_example": null
           }
         ],
-        "summary": "Publish an MCP server card with serverInfo and a transport object.",
+        "summary": "Publish an MCP server card with a name, a version and a remote endpoint.",
         "skill": {
           "name": "agent-protocols",
           "anchor": "ia.mcp-discovery"
@@ -4121,12 +3840,12 @@
         {
           "title": "MCP specification",
           "kind": "spec",
-          "url": "https://spec.modelcontextprotocol.io"
+          "url": "https://modelcontextprotocol.io/specification"
         },
         {
-          "title": "SEP-1649 server card",
+          "title": "SEP-2127 MCP Server Cards",
           "kind": "guide",
-          "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/pull/2127"
+          "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/seps/2127-mcp-server-cards.md"
         }
       ],
       "stage": "act",
@@ -4136,13 +3855,13 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "emerging",
       "evidence_source": {
         "title": "agentready.org AR-ACT-03",
         "url": "https://www.agentready.org/#act"
       },
-      "why": "The Model Context Protocol (MCP) by Anthropic is the standard for connecting AI assistants to external tools and data. A discovery document lets AI systems find and connect to your MCP server. SEP-1649 (modelcontextprotocol PR 2127) defines the new server-card.json schema with serverInfo, transport, and capabilities fields.",
+      "why": "The Model Context Protocol (MCP) by Anthropic is the standard for connecting AI assistants to external tools and data. A discovery document lets AI systems find and connect to your MCP server. SEP-2127 defines the server card: the name, version and description of a server and its remote endpoints.",
       "profiles": [
         "api_tool_readiness"
       ],
@@ -4156,11 +3875,11 @@
         "nl": {
           "name": "MCP-discovery",
           "steps": [
-            "Maak /.well-known/mcp/server-card.json met serverInfo.name en een transport.",
-            "Link het MCP-endpoint vanuit llms.txt en de AI Catalog."
+            "Publiceer de servercard op het MCP-endpoint gevolgd door /server-card, bijvoorbeeld https://example.com/mcp/server-card.",
+            "Vermeld de servercard in de AI Catalog van de site en link het MCP-endpoint vanuit llms.txt."
           ],
           "why": "Het Model Context Protocol (MCP) is de standaard om AI-assistenten met externe tools en data te verbinden. Een discoverydocument laat AI-systemen je MCP-server vinden en verbinden.",
-          "fix_summary": "Publiceer een MCP-servercard met serverInfo en een transport-object.",
+          "fix_summary": "Publiceer een MCP-servercard met een naam, een versie en een remote endpoint.",
           "verify_expect": "exitcode 0"
         }
       },
@@ -4175,10 +3894,10 @@
       "strength_source": "isagentready_policy",
       "maturity": "emerging",
       "applicability": {
-        "mode": "detected_surface",
+        "mode": "always",
         "condition": null,
         "surfaces": [
-          "api"
+          "website"
         ]
       }
     },
@@ -4187,7 +3906,7 @@
       "name": "OpenAPI / API docs",
       "verify": {
         "command": "curl -sf https://{domain}/openapi.json | jq -e '.openapi | startswith(\"3.\")'",
-        "rescan": "isagentready verify ia.openapi {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.openapi",
         "expect": "exit code 0"
       },
       "fix": {
@@ -4235,11 +3954,13 @@
       "stage": "act",
       "lifecycle": {
         "introduced": "2026-08-24",
-        "revised": [],
+        "revised": [
+          "2027-01"
+        ],
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "standard",
       "evidence_source": {
         "title": "agentready.org AR-ACT-02",
@@ -4290,7 +4011,7 @@
       "name": "agents.json",
       "verify": {
         "command": "curl -sf https://{domain}/.well-known/agents.json | jq -e 'type == \"object\"'",
-        "rescan": "isagentready verify ia.agents-json {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.agents-json",
         "expect": "exit code 0"
       },
       "fix": {
@@ -4326,10 +4047,10 @@
       "lifecycle": {
         "introduced": "2026-08-24",
         "revised": [],
-        "retired": null,
+        "retired": "2027-01",
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "experimental",
       "evidence_source": {
         "title": "A2A 1.0 specification",
@@ -4373,7 +4094,7 @@
       "name": "Declarative form quality",
       "verify": {
         "command": null,
-        "rescan": "isagentready verify ia.webmcp-form-quality {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.webmcp-form-quality",
         "expect": null
       },
       "fix": {
@@ -4418,7 +4139,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "experimental",
       "evidence_source": {
         "title": "agentready.org AR-ACT-07",
@@ -4456,79 +4177,10 @@
       "strength_source": "agentready",
       "maturity": "emerging",
       "applicability": {
-        "mode": "detected_surface",
+        "mode": "always",
         "condition": null,
         "surfaces": [
-          "mcp"
-        ]
-      }
-    },
-    {
-      "id": "ia.webmcp-manifest-schema",
-      "name": "Manifest tool schema quality",
-      "verify": {
-        "command": null,
-        "rescan": "isagentready verify ia.webmcp-manifest-schema {domain} --rescan",
-        "expect": null
-      },
-      "fix": {
-        "steps": [
-          {
-            "action": "Add toolparamdescription to each annotated form field.",
-            "order": 1,
-            "language": null,
-            "code_example": null
-          }
-        ],
-        "summary": "Describe tool inputs with WebMCP parameter descriptions on the page.",
-        "skill": {
-          "name": "agent-protocols",
-          "anchor": "ia.webmcp-manifest-schema"
-        }
-      },
-      "category": "agent_protocols",
-      "aggregate": null,
-      "references": [],
-      "stage": "act",
-      "lifecycle": {
-        "introduced": "2026-08-24",
-        "revised": [],
-        "retired": "2026-08-27",
-        "replaced_by": "ia.webmcp-form-quality"
-      },
-      "methodology_version": "2026-10-30",
-      "evidence_tier": "experimental",
-      "evidence_source": null,
-      "why": "This checkpoint measured the tool schemas in a WebMCP manifest. It is retired with the manifest checkpoint. Old reports still show it.",
-      "profiles": [
-        "api_tool_readiness"
-      ],
-      "score_role": "informational",
-      "legacy_id": "4.8",
-      "ar_strengths": {},
-      "i18n": {
-        "nl": {
-          "name": "Kwaliteit van toolschema's in het manifest",
-          "steps": [
-            "Voeg toolparamdescription toe aan elk geannoteerd formulierveld."
-          ],
-          "why": "Dit checkpoint mat de toolschema's in een WebMCP-manifest. Het is samen met het manifest-checkpoint gestopt. Oude rapporten tonen het nog.",
-          "fix_summary": "Beschrijf toolinput met WebMCP-parameterbeschrijvingen op de pagina.",
-          "verify_expect": null
-        }
-      },
-      "ar_practice_ids": [],
-      "strength": "MAY",
-      "ar_mapping": "none",
-      "evidence_type": "recommendation",
-      "detail_url": "https://isagentready.com/en/methodology/checkpoints/ia.webmcp-manifest-schema",
-      "strength_source": "isagentready_policy",
-      "maturity": "emerging",
-      "applicability": {
-        "mode": "detected_surface",
-        "condition": null,
-        "surfaces": [
-          "api"
+          "website"
         ]
       }
     },
@@ -4537,7 +4189,7 @@
       "name": "Interactive surface coverage",
       "verify": {
         "command": null,
-        "rescan": "isagentready verify ia.interactive-surface-coverage {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.interactive-surface-coverage",
         "expect": null
       },
       "fix": {
@@ -4579,12 +4231,13 @@
       "lifecycle": {
         "introduced": "2026-08-24",
         "revised": [
-          "2026-08-29"
+          "2026-08-29",
+          "2027-01"
         ],
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "experimental",
       "evidence_source": {
         "title": "agentready.org AR-ACT-07",
@@ -4622,10 +4275,10 @@
       "strength_source": "agentready",
       "maturity": "emerging",
       "applicability": {
-        "mode": "detected_surface",
+        "mode": "always",
         "condition": null,
         "surfaces": [
-          "mcp"
+          "website"
         ]
       }
     },
@@ -4634,7 +4287,7 @@
       "name": "API Catalog (RFC 9727)",
       "verify": {
         "command": "curl -sf https://{domain}/.well-known/api-catalog | jq -e '.linkset | length > 0'",
-        "rescan": "isagentready verify ia.api-catalog {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.api-catalog",
         "expect": "exit code 0"
       },
       "fix": {
@@ -4679,7 +4332,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "emerging",
       "evidence_source": {
         "title": "agentready.org AR-READ-06",
@@ -4718,10 +4371,10 @@
       "strength_source": "agentready",
       "maturity": "emerging",
       "applicability": {
-        "mode": "detected_surface",
+        "mode": "always",
         "condition": null,
         "surfaces": [
-          "api"
+          "website"
         ]
       }
     },
@@ -4730,7 +4383,7 @@
       "name": "Agent Skills index",
       "verify": {
         "command": "curl -sf https://{domain}/.well-known/agent-skills/index.json | jq -e '.skills | length > 0'",
-        "rescan": "isagentready verify ia.agent-skills-index {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.agent-skills-index",
         "expect": "exit code 0"
       },
       "fix": {
@@ -4745,7 +4398,7 @@
             "action": "List the skills in the index with name, type, description, url and digest.",
             "order": 2,
             "language": "json",
-            "code_example": "{\n  \"version\": \"0.2.0\",\n  \"skills\": [{\n    \"name\": \"search-products\",\n    \"type\": \"skill-md\",\n    \"description\": \"Search the product catalog\",\n    \"url\": \"https://example.com/.well-known/agent-skills/search-products/SKILL.md\",\n    \"digest\": \"sha256:<64 hex>\"\n  }]\n}"
+            "code_example": "{\n  \"$schema\": \"https://schemas.agentskills.io/discovery/0.2.0/schema.json\",\n  \"skills\": [{\n    \"name\": \"search-products\",\n    \"type\": \"skill-md\",\n    \"description\": \"Search the product catalog\",\n    \"url\": \"https://example.com/.well-known/agent-skills/search-products/SKILL.md\",\n    \"digest\": \"sha256:<64 hex>\"\n  }]\n}"
           }
         ],
         "summary": "Publish /.well-known/agent-skills/index.json with a digest for each skill.",
@@ -4775,7 +4428,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "emerging",
       "evidence_source": {
         "title": "agentready.org AR-ACT-06",
@@ -4812,10 +4465,10 @@
       "strength_source": "isagentready_policy",
       "maturity": "emerging",
       "applicability": {
-        "mode": "detected_surface",
+        "mode": "always",
         "condition": null,
         "surfaces": [
-          "api"
+          "website"
         ]
       }
     },
@@ -4824,7 +4477,7 @@
       "name": "x402 payments",
       "verify": {
         "command": null,
-        "rescan": "isagentready verify ia.x402 {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.x402",
         "expect": null
       },
       "fix": {
@@ -4864,7 +4517,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "experimental",
       "evidence_source": {
         "title": "agentready.org AR-ACT-08",
@@ -4901,10 +4554,10 @@
       "strength_source": "isagentready_policy",
       "maturity": "emerging",
       "applicability": {
-        "mode": "detected_surface",
+        "mode": "always",
         "condition": null,
         "surfaces": [
-          "commerce"
+          "website"
         ]
       }
     },
@@ -4913,16 +4566,16 @@
       "name": "MPP (x-payment-info)",
       "verify": {
         "command": "curl -sf https://{domain}/openapi.json | jq -e '[.. | objects | has(\"x-payment-info\")] | any'",
-        "rescan": "isagentready verify ia.mpp {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.mpp",
         "expect": "exit code 0"
       },
       "fix": {
         "steps": [
           {
-            "action": "Add an x-payment-info object to each paid operation in the OpenAPI document.",
+            "action": "Add an x-payment-info object with offers to each paid operation in the OpenAPI document. Keep the existing responses of the operation and add a 402 response. Give each amount in base units.",
             "order": 1,
             "language": "json",
-            "code_example": "\"x-payment-info\": {\"price\": \"0.01\", \"currency\": \"USD\", \"protocols\": [\"x402\"]}"
+            "code_example": "\"x-payment-info\": {\n  \"offers\": [\n    {\"amount\": \"100\", \"currency\": \"usd\", \"description\": \"Generate a report\", \"intent\": \"charge\", \"method\": \"stripe\"}\n  ]\n},\n\"responses\": {\n  \"200\": {\"description\": \"The report\", \"content\": {\"application/json\": {\"schema\": {\"$ref\": \"#/components/schemas/Report\"}}}},\n  \"402\": {\"description\": \"Payment Required\"}\n}"
           }
         ],
         "summary": "Annotate paid OpenAPI operations with x-payment-info.",
@@ -4935,9 +4588,9 @@
       "aggregate": null,
       "references": [
         {
-          "title": "Merchant Payments Protocol",
+          "title": "Machine Payments Protocol",
           "kind": "guide",
-          "url": "https://merchantpaymentsprotocol.org"
+          "url": "https://mpp.dev"
         }
       ],
       "stage": "act",
@@ -4947,13 +4600,13 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "experimental",
       "evidence_source": {
         "title": "agentready.org AR-ACT-08",
         "url": "https://www.agentready.org/#act"
       },
-      "why": "The Merchant Payments Protocol (MPP) extends OpenAPI with x-payment-info on individual operations so agents know which calls are paid and how to settle them.",
+      "why": "The Machine Payments Protocol (MPP) extends OpenAPI with x-payment-info on individual operations so agents know which calls are paid and how to settle them.",
       "profiles": [
         "agentic_commerce"
       ],
@@ -4966,9 +4619,9 @@
         "nl": {
           "name": "MPP (x-payment-info)",
           "steps": [
-            "Voeg een x-payment-info-object toe aan elke betaalde operatie in het OpenAPI-document."
+            "Voeg een x-payment-info-object met offers toe aan elke betaalde operatie in het OpenAPI-document. Houd de bestaande responses van de operatie en voeg een 402-response toe. Geef elk bedrag in basiseenheden."
           ],
-          "why": "Het Merchant Payments Protocol (MPP) voegt x-payment-info toe aan OpenAPI-operaties, zodat agents weten welke calls betaald zijn en hoe ze afrekenen.",
+          "why": "Het Machine Payments Protocol (MPP) voegt x-payment-info toe aan OpenAPI-operaties, zodat agents weten welke calls betaald zijn en hoe ze afrekenen.",
           "fix_summary": "Annoteer betaalde OpenAPI-operaties met x-payment-info.",
           "verify_expect": "exitcode 0"
         }
@@ -4983,10 +4636,10 @@
       "strength_source": "isagentready_policy",
       "maturity": "emerging",
       "applicability": {
-        "mode": "detected_surface",
+        "mode": "always",
         "condition": null,
         "surfaces": [
-          "commerce"
+          "website"
         ]
       }
     },
@@ -4995,7 +4648,7 @@
       "name": "UCP",
       "verify": {
         "command": "curl -sf https://{domain}/.well-known/ucp | jq -e 'type == \"object\"'",
-        "rescan": "isagentready verify ia.ucp {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.ucp",
         "expect": "exit code 0"
       },
       "fix": {
@@ -5013,7 +4666,7 @@
             "code_example": null
           }
         ],
-        "summary": "Serve a Universal Commerce Profile at /.well-known/ucp.",
+        "summary": "Serve a Universal Commerce Protocol profile at /.well-known/ucp.",
         "skill": {
           "name": "agent-protocols",
           "anchor": "ia.ucp"
@@ -5023,9 +4676,9 @@
       "aggregate": null,
       "references": [
         {
-          "title": "Universal Commerce Profile",
+          "title": "Universal Commerce Protocol",
           "kind": "guide",
-          "url": "https://universalcommerce.org"
+          "url": "https://ucp.dev"
         }
       ],
       "stage": "act",
@@ -5035,13 +4688,13 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "experimental",
       "evidence_source": {
         "title": "agentready.org AR-ACT-08",
         "url": "https://www.agentready.org/#act"
       },
-      "why": "Universal Commerce Profile (UCP) at /.well-known/ucp publishes a machine-readable profile of a merchant's commerce capabilities so agents can negotiate purchases.",
+      "why": "A Universal Commerce Protocol (UCP) profile at /.well-known/ucp publishes a machine-readable profile of a merchant's commerce capabilities so agents can negotiate purchases.",
       "profiles": [
         "agentic_commerce"
       ],
@@ -5058,8 +4711,8 @@
             "Beschrijf de commerce-mogelijkheden, betaalhandlers en endpoints in het profiel.",
             "Lever het profiel als JSON met HTTP 200."
           ],
-          "why": "Een Universal Commerce Profile (UCP) op /.well-known/ucp publiceert een machineleesbaar profiel van de commerce-mogelijkheden van een merchant, zodat agents aankopen kunnen regelen.",
-          "fix_summary": "Lever een Universal Commerce Profile op /.well-known/ucp.",
+          "why": "Een profiel van het Universal Commerce Protocol (UCP) op /.well-known/ucp publiceert een machineleesbaar profiel van de commerce-mogelijkheden van een merchant, zodat agents aankopen kunnen regelen.",
+          "fix_summary": "Lever een profiel van het Universal Commerce Protocol op /.well-known/ucp.",
           "verify_expect": "exitcode 0"
         }
       },
@@ -5074,10 +4727,10 @@
       "strength_source": "isagentready_policy",
       "maturity": "emerging",
       "applicability": {
-        "mode": "detected_surface",
+        "mode": "always",
         "condition": null,
         "surfaces": [
-          "commerce"
+          "website"
         ]
       }
     },
@@ -5086,7 +4739,7 @@
       "name": "ACP manifest",
       "verify": {
         "command": "curl -sf https://{domain}/.well-known/acp.json | jq -e 'type == \"object\"'",
-        "rescan": "isagentready verify ia.acp-manifest {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.acp-manifest",
         "expect": "exit code 0"
       },
       "fix": {
@@ -5116,7 +4769,7 @@
         {
           "title": "Agentic Commerce Protocol",
           "kind": "guide",
-          "url": "https://agenticcommerce.org"
+          "url": "https://www.agenticcommerce.dev"
         }
       ],
       "stage": "act",
@@ -5126,7 +4779,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "experimental",
       "evidence_source": {
         "title": "agentready.org AR-ACT-08",
@@ -5165,10 +4818,10 @@
       "strength_source": "isagentready_policy",
       "maturity": "emerging",
       "applicability": {
-        "mode": "detected_surface",
+        "mode": "always",
         "condition": null,
         "surfaces": [
-          "commerce"
+          "website"
         ]
       }
     },
@@ -5176,20 +4829,20 @@
       "id": "ia.ap2",
       "name": "AP2",
       "verify": {
-        "command": "curl -sf https://{domain}/.well-known/agent-card.json | jq -e '[.extensions[]?.uri | test(\"ap2\")] | any'",
-        "rescan": "isagentready verify ia.ap2 {domain} --rescan",
+        "command": "curl -sf https://{domain}/.well-known/agent-card.json | jq -e '[.capabilities.extensions[]?.uri | sub(\"/+$\"; \"\")] | index(\"https://github.com/google-agentic-commerce/ap2/v1\") != null'",
+        "rescan": "isagentready results {domain} --checkpoint ia.ap2",
         "expect": "exit code 0"
       },
       "fix": {
         "steps": [
           {
-            "action": "Add an extensions entry with a uri that points to the AP2 specification.",
+            "action": "Add an entry with the AP2 extension URI to capabilities.extensions. Methodology 2026-10-30 and older do not read capabilities.extensions. They read the legacy top-level extensions entry, or capabilities.payments or capabilities.ap2 set to true.",
             "order": 1,
             "language": "json",
-            "code_example": "\"extensions\": [{\"uri\": \"https://google.github.io/A2A/extensions/ap2\", \"required\": false}]"
+            "code_example": "\"capabilities\": {\"extensions\": [{\"uri\": \"https://github.com/google-agentic-commerce/ap2/v1\", \"required\": false}]}"
           }
         ],
-        "summary": "Add an AP2 entry to the extensions array of the A2A Agent Card.",
+        "summary": "Add the AP2 extension to capabilities.extensions of the A2A Agent Card.",
         "skill": {
           "name": "agent-protocols",
           "anchor": "ia.ap2"
@@ -5206,7 +4859,7 @@
         {
           "title": "AP2 Agent Payments Protocol",
           "kind": "guide",
-          "url": "https://github.com/google/A2A/blob/main/docs/payments.md"
+          "url": "https://ap2-protocol.org"
         }
       ],
       "stage": "act",
@@ -5216,13 +4869,13 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "experimental",
       "evidence_source": {
         "title": "agentready.org AR-ACT-08",
         "url": "https://www.agentready.org/#act"
       },
-      "why": "Agent Payments Protocol (AP2) declares payment capability via the A2A Agent Card. The canonical encoding is an entry in the `extensions` array whose `uri` references AP2; agents inspect this array to know your service can transact.",
+      "why": "Agent Payments Protocol (AP2) declares payment capability via the A2A Agent Card. The card lists the AP2 extension in capabilities.extensions; agents inspect this array to know your service can transact.",
       "profiles": [
         "agentic_commerce"
       ],
@@ -5235,10 +4888,10 @@
         "nl": {
           "name": "AP2",
           "steps": [
-            "Voeg een extensions-entry toe met een uri die naar de AP2-specificatie verwijst."
+            "Voeg een entry met de URI van de AP2-extensie toe aan capabilities.extensions. Methodologie 2026-10-30 en ouder lezen capabilities.extensions niet. Zij lezen de oude extensions-entry op het hoogste niveau, of capabilities.payments of capabilities.ap2 met de waarde true."
           ],
-          "why": "Het Agent Payments Protocol (AP2) declareert betaalmogelijkheden via de A2A Agent Card. Een entry in de extensions-array met een uri naar AP2 vertelt agents dat je service kan afrekenen.",
-          "fix_summary": "Voeg een AP2-entry toe aan de extensions-array van de A2A Agent Card.",
+          "why": "Het Agent Payments Protocol (AP2) declareert betaalmogelijkheden via de A2A Agent Card. De AP2-extensie in capabilities.extensions vertelt agents dat je service kan afrekenen.",
+          "fix_summary": "Voeg de AP2-extensie toe aan capabilities.extensions van de A2A Agent Card.",
           "verify_expect": "exitcode 0"
         }
       },
@@ -5252,10 +4905,10 @@
       "strength_source": "isagentready_policy",
       "maturity": "emerging",
       "applicability": {
-        "mode": "detected_surface",
+        "mode": "always",
         "condition": null,
         "surfaces": [
-          "commerce"
+          "website"
         ]
       }
     },
@@ -5264,7 +4917,7 @@
       "name": "OpenAPI actionability quality",
       "verify": {
         "command": "curl -sf https://{domain}/openapi.json | jq -e '[.paths[][] | objects | has(\"operationId\")] | all'",
-        "rescan": "isagentready verify ia.openapi-quality {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.openapi-quality",
         "expect": "exit code 0"
       },
       "fix": {
@@ -5306,7 +4959,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "standard",
       "evidence_source": {
         "title": "agentready.org AR-ACT-02",
@@ -5347,8 +5000,7 @@
         "mode": "detected_surface",
         "condition": null,
         "surfaces": [
-          "api",
-          "commerce"
+          "api"
         ]
       }
     },
@@ -5356,20 +5008,20 @@
       "id": "ia.mcp-server-card",
       "name": "MCP server card quality",
       "verify": {
-        "command": "curl -sf https://{domain}/.well-known/mcp/server-card.json | jq -e '.serverInfo and .transport and .capabilities'",
-        "rescan": "isagentready verify ia.mcp-server-card {domain} --rescan",
+        "command": "curl -sf https://{domain}/mcp/server-card | jq -e 'all(.name, .version, .description; type == \"string\" and length > 0) and any(.remotes[]?; .type == \"streamable-http\" and (.url | type == \"string\" and startswith(\"https://\"))) and (.capabilities | type == \"object\" and length > 0) and .auth != null'",
+        "rescan": "isagentready results {domain} --checkpoint ia.mcp-server-card",
         "expect": "exit code 0"
       },
       "fix": {
         "steps": [
           {
-            "action": "Complete the server card with all SEP-1649 fields.",
+            "action": "Complete the server card with the SEP-2127 fields. Also add capabilities and auth: this checkpoint reads them, but SEP-2127 does not define them.",
             "order": 1,
             "language": "json",
-            "code_example": "{\n  \"serverInfo\": {\"name\": \"Example MCP\", \"version\": \"1.0.0\"},\n  \"description\": \"Search and read product docs.\",\n  \"transport\": {\"type\": \"streamable-http\", \"endpoint\": \"https://example.com/mcp\"},\n  \"capabilities\": {\"tools\": {}},\n  \"auth\": {\"type\": \"oauth2\"}\n}"
+            "code_example": "{\n  \"$schema\": \"https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json\",\n  \"name\": \"com.example/docs\",\n  \"version\": \"1.0.0\",\n  \"description\": \"Search and read product docs.\",\n  \"remotes\": [{\"type\": \"streamable-http\", \"url\": \"https://example.com/mcp\"}],\n  \"capabilities\": {\"tools\": {}},\n  \"auth\": {\"type\": \"oauth2\"}\n}"
           }
         ],
-        "summary": "Add serverInfo, a description, a transport, capabilities and auth to the server card.",
+        "summary": "Give the server card a name, a version, a description, a remote endpoint, capabilities and auth.",
         "skill": {
           "name": "agent-protocols",
           "anchor": "ia.mcp-server-card"
@@ -5386,22 +5038,24 @@
         {
           "title": "MCP specification",
           "kind": "spec",
-          "url": "https://spec.modelcontextprotocol.io"
+          "url": "https://modelcontextprotocol.io/specification"
         },
         {
-          "title": "SEP-1649 server card",
+          "title": "SEP-2127 MCP Server Cards",
           "kind": "guide",
-          "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/pull/2127"
+          "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/seps/2127-mcp-server-cards.md"
         }
       ],
       "stage": "act",
       "lifecycle": {
         "introduced": "2026-08-24",
-        "revised": [],
+        "revised": [
+          "2027-01"
+        ],
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "emerging",
       "evidence_source": {
         "title": "agentready.org AR-ACT-04",
@@ -5420,10 +5074,10 @@
         "nl": {
           "name": "Kwaliteit van de MCP-servercard",
           "steps": [
-            "Vul de servercard aan met alle SEP-1649-velden."
+            "Vul de servercard aan met de SEP-2127-velden. Voeg ook capabilities en auth toe: dit checkpoint leest ze, maar SEP-2127 definieert ze niet."
           ],
           "why": "Een MCP-servercard moet bruikbaar zijn, niet alleen vindbaar. Agents hebben identiteit, transport, capabilities en auth-metadata nodig voordat ze veilig verbinden.",
-          "fix_summary": "Voeg serverInfo, een beschrijving, een transport, capabilities en auth toe aan de servercard.",
+          "fix_summary": "Geef de servercard een naam, een versie, een beschrijving, een remote endpoint, capabilities en auth.",
           "verify_expect": "exitcode 0"
         }
       },
@@ -5440,7 +5094,7 @@
         "mode": "detected_surface",
         "condition": null,
         "surfaces": [
-          "api"
+          "mcp"
         ]
       }
     },
@@ -5449,7 +5103,7 @@
       "name": "Live OpenAPI verification",
       "verify": {
         "command": "curl -sf https://{domain}/openapi.json | jq -r '.paths | keys[]'",
-        "rescan": "isagentready verify ia.openapi-live {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.openapi-live",
         "expect": "A list of paths. Call one documented GET path with curl to check it."
       },
       "fix": {
@@ -5489,7 +5143,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "supported",
       "evidence_source": {
         "title": "agentready.org AR-ACT-02",
@@ -5538,7 +5192,7 @@
       "name": "Live MCP verification",
       "verify": {
         "command": null,
-        "rescan": "isagentready verify ia.mcp-live {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.mcp-live",
         "expect": null
       },
       "fix": {
@@ -5550,13 +5204,13 @@
             "code_example": null
           },
           {
-            "action": "Answer initialize and tools/list without auth for public tools.",
+            "action": "Answer server/discover, or initialize for an older protocol version, and tools/list without auth for public tools.",
             "order": 2,
             "language": null,
             "code_example": null
           }
         ],
-        "summary": "Make sure that the MCP endpoint answers initialize and tools/list.",
+        "summary": "Make sure that the MCP endpoint answers server/discover (or initialize for an older protocol version) and tools/list.",
         "skill": {
           "name": "agent-protocols",
           "anchor": "ia.mcp-live"
@@ -5568,19 +5222,20 @@
         {
           "title": "MCP specification",
           "kind": "spec",
-          "url": "https://spec.modelcontextprotocol.io"
+          "url": "https://modelcontextprotocol.io/specification"
         }
       ],
       "stage": "act",
       "lifecycle": {
         "introduced": "2026-08-24",
         "revised": [
-          "2026-10-30"
+          "2026-10-30",
+          "2027-01"
         ],
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "supported",
       "evidence_source": {
         "title": "agentready.org AR-ACT-03",
@@ -5600,10 +5255,10 @@
           "name": "Live MCP-verificatie",
           "steps": [
             "Lever het Streamable HTTP-transport op het endpoint uit de servercard.",
-            "Antwoord op initialize en tools/list zonder auth voor publieke tools."
+            "Antwoord op server/discover, of initialize voor een oudere protocolversie, en tools/list zonder auth voor publieke tools."
           ],
           "why": "Een live, alleen-lezen negotiatie bewijst dat de gevonden MCP-metadata naar een bruikbaar protocolendpoint leidt.",
-          "fix_summary": "Zorg dat het MCP-endpoint antwoordt op initialize en tools/list.",
+          "fix_summary": "Zorg dat het MCP-endpoint antwoordt op server/discover (of initialize voor een oudere protocolversie) en tools/list.",
           "verify_expect": null
         }
       },
@@ -5629,7 +5284,7 @@
       "name": "AI Catalog",
       "verify": {
         "command": "curl -sS -D - https://{domain}/",
-        "rescan": "isagentready verify ia.ai-catalog {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.ai-catalog",
         "expect": "The homepage head and HTTP Link header advertise the same catalog. Fetch that URL and check specVersion and valid entries; a link from llms.txt alone does not satisfy both advertisements."
       },
       "fix": {
@@ -5638,10 +5293,10 @@
             "action": "Create /.well-known/ai-catalog.json with specVersion and entries. Give each entry an identifier, a media type and exactly one same-origin URL or inline data value.",
             "order": 1,
             "language": "json",
-            "code_example": "{\n  \"specVersion\": \"1.0\",\n  \"entries\": [\n    {\n      \"identifier\": \"urn:air:example:mcp\",\n      \"type\": \"application/mcp-server-card+json\",\n      \"url\": \"https://example.com/mcp/server-card\"\n    },\n    {\n      \"identifier\": \"urn:air:example:openapi\",\n      \"type\": \"application/openapi+json\",\n      \"url\": \"https://example.com/openapi.json\"\n    }\n  ]\n}"
+            "code_example": "{\n  \"specVersion\": \"0.9\",\n  \"entries\": [\n    {\n      \"identifier\": \"urn:air:example.com:docs:mcp\",\n      \"type\": \"application/mcp-server-card+json\",\n      \"url\": \"https://example.com/mcp/server-card\"\n    },\n    {\n      \"identifier\": \"urn:air:example.com:api:openapi\",\n      \"type\": \"application/openapi+json\",\n      \"url\": \"https://example.com/openapi.json\"\n    }\n  ]\n}"
           },
           {
-            "action": "Serve the file as application/json with HTTP 200.",
+            "action": "Serve the file with HTTP 200 as application/ai-catalog+json. Also answer a request with Accept: application/json.",
             "order": 2,
             "language": null,
             "code_example": null
@@ -5672,7 +5327,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "emerging",
       "evidence_source": {
         "title": "agentready.org AR-FIND-04",
@@ -5692,7 +5347,7 @@
           "name": "AI Catalog",
           "steps": [
             "Maak /.well-known/ai-catalog.json met specVersion en entries. Geef elke entry een identifier, een mediatype en precies één same-origin URL of inline datawaarde.",
-            "Lever het bestand als application/json met HTTP 200.",
+            "Lever het bestand met HTTP 200 als application/ai-catalog+json. Beantwoord ook een verzoek met Accept: application/json.",
             "Voeg een link rel=\"ai-catalog\" toe aan de head van de homepage en een overeenkomstige HTTP Link-header die naar dezelfde catalogus verwijst."
           ],
           "why": "Een AI Catalog geeft agents een machineleesbare lijst van de AI-resources van een site: MCP-servers, API's, skills en docs. Agents vinden het via links, dus link het vanaf de homepage.",
@@ -5722,7 +5377,7 @@
       "name": "API error responses",
       "verify": {
         "command": "curl -s https://{domain}/api/isagentready-missing-check | jq -e '.status or .error'",
-        "rescan": "isagentready verify ia.api-errors {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.api-errors",
         "expect": "exit code 0"
       },
       "fix": {
@@ -5756,7 +5411,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "supported",
       "evidence_source": {
         "title": "agentready.org AR-ACT-02",
@@ -5805,7 +5460,7 @@
       "name": "API rate-limit headers",
       "verify": {
         "command": "curl -sI https://{domain}/api/",
-        "rescan": "isagentready verify ia.api-rate-limits {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.api-rate-limits",
         "expect": "RateLimit or RateLimit-Policy headers"
       },
       "fix": {
@@ -5858,7 +5513,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "emerging",
       "evidence_source": {
         "title": "agentready.org AR-ACT-02",
@@ -5907,7 +5562,7 @@
       "name": "Developer docs discoverability",
       "verify": {
         "command": "curl -sI https://{domain}/docs",
-        "rescan": "isagentready verify ia.developer-docs-link {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.developer-docs-link",
         "expect": "HTTP 200 for the documentation root"
       },
       "fix": {
@@ -5949,7 +5604,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "emerging",
       "evidence_source": {
         "title": "agentready.org AR-FIND-02",
@@ -6001,7 +5656,7 @@
       "name": "MCP Apps UI resources",
       "verify": {
         "command": null,
-        "rescan": "isagentready verify ia.mcp-apps {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.mcp-apps",
         "expect": null
       },
       "fix": {
@@ -6047,7 +5702,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "emerging",
       "evidence_source": {
         "title": "agentready.org AR-ACT-05",
@@ -6096,7 +5751,7 @@
       "name": "NLWeb ask endpoint",
       "verify": {
         "command": "curl -s 'https://{domain}/ask?query=what+does+this+site+offer&streaming=false' | jq -e '.results | length > 0'",
-        "rescan": "isagentready verify ia.nlweb-ask {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.nlweb-ask",
         "expect": "The HTTP answer contains schema.org results. Also verify the MCP handshake and read-only tools/list response includes the ask tool. Listing the tool does not prove equivalent answers or successful execution."
       },
       "fix": {
@@ -6150,7 +5805,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "experimental",
       "evidence_source": {
         "title": "agentready.org AR-ACT-09",
@@ -6201,7 +5856,7 @@
       "name": "Agent checkout",
       "verify": {
         "command": "curl -s https://{domain}/.well-known/acp.json | grep -q checkout_sessions",
-        "rescan": "isagentready verify ia.agent-checkout {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.agent-checkout",
         "expect": "exit code 0"
       },
       "fix": {
@@ -6252,7 +5907,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "experimental",
       "evidence_source": {
         "title": "agentready.org AR-ACT-08",
@@ -6289,10 +5944,10 @@
       "strength_source": "agentready",
       "maturity": "emerging",
       "applicability": {
-        "mode": "detected_surface",
+        "mode": "always",
         "condition": null,
         "surfaces": [
-          "commerce"
+          "website"
         ]
       }
     },
@@ -6301,7 +5956,7 @@
       "name": "SDKs and CLI",
       "verify": {
         "command": "curl -sf https://{domain}/llms.txt",
-        "rescan": "isagentready verify ia.sdk-cli {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.sdk-cli",
         "expect": "Follow both documentation links. Check that the SDK has a labeled registry link and the CLI has its own installation command. This does not verify installation or task execution."
       },
       "fix": {
@@ -6350,7 +6005,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "emerging",
       "evidence_source": {
         "title": "agentready.org AR-ACT-06",
@@ -6400,7 +6055,7 @@
       "name": "Agent task access",
       "verify": {
         "command": null,
-        "rescan": "isagentready verify ia.agent-task-access {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.agent-task-access",
         "expect": null
       },
       "fix": {
@@ -6438,12 +6093,13 @@
       "lifecycle": {
         "introduced": "2026-10-22",
         "revised": [
-          "2026-10-30"
+          "2026-10-30",
+          "2027-01"
         ],
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "emerging",
       "evidence_source": {
         "title": "agentready.org AR-ACT-10",
@@ -6481,13 +6137,10 @@
       "strength_source": "agentready",
       "maturity": "emerging",
       "applicability": {
-        "mode": "detected_surface",
+        "mode": "always",
         "condition": null,
         "surfaces": [
-          "api",
-          "mcp",
-          "commerce",
-          "auth"
+          "website"
         ]
       }
     },
@@ -6496,7 +6149,7 @@
       "name": "Docs pages that answer",
       "verify": {
         "command": "curl -sL https://{domain}/docs | grep -c 'class=\"language-'",
-        "rescan": "isagentready verify ia.docs-answer {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.docs-answer",
         "expect": "a count above 0"
       },
       "fix": {
@@ -6550,7 +6203,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "emerging",
       "evidence_source": {
         "title": "agentready.org AR-READ-04",
@@ -6592,7 +6245,7 @@
       "strength_source": "agentready",
       "maturity": "emerging",
       "applicability": {
-        "mode": "detected_surface",
+        "mode": "always",
         "condition": null,
         "surfaces": [
           "website"
@@ -6604,7 +6257,7 @@
       "name": "HTTPS",
       "verify": {
         "command": "curl -sI https://{domain}/",
-        "rescan": "isagentready verify ia.https {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.https",
         "expect": "A response without a TLS error"
       },
       "fix": {
@@ -6649,7 +6302,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "standard",
       "evidence_source": {
         "title": "Let's Encrypt",
@@ -6661,7 +6314,7 @@
         "api_tool_readiness",
         "agentic_commerce"
       ],
-      "score_role": "core",
+      "score_role": "informational",
       "legacy_id": "5.1",
       "ar_strengths": {},
       "i18n": {
@@ -6696,13 +6349,13 @@
       "name": "HSTS",
       "verify": {
         "command": "curl -sI https://{domain}/",
-        "rescan": "isagentready verify ia.hsts {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.hsts",
         "expect": "A Strict-Transport-Security header with max-age=31536000 or higher"
       },
       "fix": {
         "steps": [
           {
-            "action": "Add the Strict-Transport-Security header to all HTTPS responses.",
+            "action": "Add the Strict-Transport-Security header to all HTTPS responses. If your domain is on the HSTS preload list, also keep the preload directive.",
             "order": 1,
             "language": "nginx",
             "code_example": "add_header Strict-Transport-Security \"max-age=31536000; includeSubDomains\" always;"
@@ -6735,28 +6388,28 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "standard",
       "evidence_source": {
         "title": "MDN: Strict-Transport-Security",
         "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Strict-Transport-Security"
       },
-      "why": "HSTS prevents protocol downgrade attacks by telling browsers to always use HTTPS. AI agents that follow redirects benefit from HSTS as it eliminates insecure initial connections.",
+      "why": "HSTS prevents protocol downgrade attacks by telling browsers to always use HTTPS. After the first HTTPS response, clients that support HSTS skip insecure connections to the site. Only the HSTS preload list also protects the first visit.",
       "profiles": [
         "browser_agent_usability",
         "api_tool_readiness",
         "agentic_commerce"
       ],
-      "score_role": "core",
+      "score_role": "informational",
       "legacy_id": "5.3",
       "ar_strengths": {},
       "i18n": {
         "nl": {
           "name": "HSTS",
           "steps": [
-            "Voeg de Strict-Transport-Security-header toe aan alle HTTPS-responses."
+            "Voeg de Strict-Transport-Security-header toe aan alle HTTPS-responses. Als je domein op de HSTS-preloadlijst staat, behoud dan ook de preload-directive."
           ],
-          "why": "HSTS voorkomt downgrade-aanvallen door browsers te vertellen altijd HTTPS te gebruiken. AI-agents die redirects volgen, hebben er baat bij omdat de eerste onveilige verbinding verdwijnt.",
+          "why": "HSTS voorkomt protocol-downgrade-aanvallen door browsers te vertellen altijd HTTPS te gebruiken. Na de eerste HTTPS-response slaan clients met HSTS-ondersteuning onveilige verbindingen naar de site over. Alleen de HSTS-preloadlijst beschermt ook het eerste bezoek.",
           "fix_summary": "Stuur Strict-Transport-Security met een max-age van minimaal een jaar.",
           "verify_expect": "Een Strict-Transport-Security-header met max-age=31536000 of hoger"
         }
@@ -6781,7 +6434,7 @@
       "name": "Content-Security-Policy",
       "verify": {
         "command": "curl -sI https://{domain}/",
-        "rescan": "isagentready verify ia.csp {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.csp",
         "expect": "A Content-Security-Policy header"
       },
       "fix": {
@@ -6826,7 +6479,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "standard",
       "evidence_source": {
         "title": "MDN: Content Security Policy",
@@ -6838,7 +6491,7 @@
         "api_tool_readiness",
         "agentic_commerce"
       ],
-      "score_role": "core",
+      "score_role": "informational",
       "legacy_id": "5.4",
       "ar_strengths": {},
       "i18n": {
@@ -6873,7 +6526,7 @@
       "name": "X-Content-Type-Options",
       "verify": {
         "command": "curl -sI https://{domain}/",
-        "rescan": "isagentready verify ia.x-content-type-options {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.x-content-type-options",
         "expect": "X-Content-Type-Options: nosniff"
       },
       "fix": {
@@ -6907,7 +6560,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "standard",
       "evidence_source": {
         "title": "MDN: X-Content-Type-Options",
@@ -6919,7 +6572,7 @@
         "api_tool_readiness",
         "agentic_commerce"
       ],
-      "score_role": "core",
+      "score_role": "informational",
       "legacy_id": "5.5",
       "ar_strengths": {},
       "i18n": {
@@ -6953,7 +6606,7 @@
       "name": "X-Frame-Options / frame-ancestors",
       "verify": {
         "command": "curl -sI https://{domain}/",
-        "rescan": "isagentready verify ia.frame-protection {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.frame-protection",
         "expect": "X-Frame-Options or a Content-Security-Policy with frame-ancestors"
       },
       "fix": {
@@ -6992,7 +6645,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "standard",
       "evidence_source": {
         "title": "MDN: X-Frame-Options",
@@ -7004,7 +6657,7 @@
         "api_tool_readiness",
         "agentic_commerce"
       ],
-      "score_role": "core",
+      "score_role": "informational",
       "legacy_id": "5.6",
       "ar_strengths": {},
       "i18n": {
@@ -7038,7 +6691,7 @@
       "name": "CORS",
       "verify": {
         "command": "curl -sI -H 'Origin: https://example.org' https://{domain}/",
-        "rescan": "isagentready verify ia.cors {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.cors",
         "expect": "No Access-Control-Allow-Origin: * together with Access-Control-Allow-Credentials: true"
       },
       "fix": {
@@ -7080,7 +6733,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "emerging",
       "evidence_source": {
         "title": "MDN: CORS",
@@ -7125,7 +6778,7 @@
       "name": "Referrer-Policy",
       "verify": {
         "command": "curl -sI https://{domain}/",
-        "rescan": "isagentready verify ia.referrer-policy {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.referrer-policy",
         "expect": "A Referrer-Policy header"
       },
       "fix": {
@@ -7159,7 +6812,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "standard",
       "evidence_source": {
         "title": "MDN: Referrer-Policy",
@@ -7171,7 +6824,7 @@
         "api_tool_readiness",
         "agentic_commerce"
       ],
-      "score_role": "core",
+      "score_role": "informational",
       "legacy_id": "5.9",
       "ar_strengths": {},
       "i18n": {
@@ -7205,7 +6858,7 @@
       "name": "Tool definition security",
       "verify": {
         "command": null,
-        "rescan": "isagentready verify ia.tool-definition-security {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.tool-definition-security",
         "expect": null
       },
       "fix": {
@@ -7256,7 +6909,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "experimental",
       "evidence_source": {
         "title": "WebMCP W3C Proposal",
@@ -7291,10 +6944,10 @@
       "strength_source": "isagentready_policy",
       "maturity": "emerging",
       "applicability": {
-        "mode": "detected_surface",
+        "mode": "always",
         "condition": null,
         "surfaces": [
-          "auth"
+          "website"
         ]
       }
     },
@@ -7303,7 +6956,7 @@
       "name": "Auto-submit risk",
       "verify": {
         "command": null,
-        "rescan": "isagentready verify ia.auto-submit-risk {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.auto-submit-risk",
         "expect": null
       },
       "fix": {
@@ -7339,11 +6992,13 @@
       "stage": "act",
       "lifecycle": {
         "introduced": "2026-08-24",
-        "revised": [],
+        "revised": [
+          "2027-01"
+        ],
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "experimental",
       "evidence_source": {
         "title": "WebMCP W3C Proposal",
@@ -7377,10 +7032,10 @@
       "strength_source": "isagentready_policy",
       "maturity": "emerging",
       "applicability": {
-        "mode": "detected_surface",
+        "mode": "always",
         "condition": null,
         "surfaces": [
-          "auth"
+          "website"
         ]
       }
     },
@@ -7389,7 +7044,7 @@
       "name": "OAuth discovery",
       "verify": {
         "command": "curl -sf https://{domain}/.well-known/oauth-authorization-server | jq -e '.issuer and .token_endpoint'",
-        "rescan": "isagentready verify ia.oauth-discovery {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.oauth-discovery",
         "expect": "exit code 0"
       },
       "fix": {
@@ -7425,10 +7080,10 @@
       "lifecycle": {
         "introduced": "2026-08-24",
         "revised": [],
-        "retired": null,
-        "replaced_by": null
+        "retired": "2027-01",
+        "replaced_by": "ia.agent-auth-metadata"
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "standard",
       "evidence_source": {
         "title": "agentready.org AR-ACT-01",
@@ -7477,7 +7132,7 @@
       "name": "OAuth protected resource",
       "verify": {
         "command": "curl -sf https://{domain}/.well-known/oauth-protected-resource | jq -e '.resource and .authorization_servers'",
-        "rescan": "isagentready verify ia.oauth-protected-resource {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.oauth-protected-resource",
         "expect": "exit code 0"
       },
       "fix": {
@@ -7514,10 +7169,10 @@
       "lifecycle": {
         "introduced": "2026-08-24",
         "revised": [],
-        "retired": null,
-        "replaced_by": null
+        "retired": "2027-01",
+        "replaced_by": "ia.agent-auth-metadata"
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "emerging",
       "evidence_source": {
         "title": "agentready.org AR-ACT-01",
@@ -7567,7 +7222,7 @@
       "name": "Agent auth readiness",
       "verify": {
         "command": "curl -sf https://{domain}/auth.md",
-        "rescan": "isagentready verify ia.agent-auth-readiness {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.agent-auth-readiness",
         "expect": "The documentation explains self-serve API-key creation and named scopes, or an OAuth flow with discoverable metadata, PKCE S256 and scopes. This check does not attempt authentication."
       },
       "fix": {
@@ -7623,10 +7278,10 @@
         "revised": [
           "2026-10-30"
         ],
-        "retired": null,
-        "replaced_by": null
+        "retired": "2027-01",
+        "replaced_by": "ia.agent-auth-metadata"
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": "standard",
       "evidence_source": {
         "title": "agentready.org AR-ACT-01",
@@ -7677,7 +7332,7 @@
       "name": "Common Crawl presence",
       "verify": {
         "command": "curl -sf 'https://index.commoncrawl.org/collinfo.json' | jq -r '.[0].id'",
-        "rescan": "isagentready verify ia.common-crawl-presence {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.common-crawl-presence",
         "expect": "The latest index id. Query that index for url={domain} to see the presence."
       },
       "fix": {
@@ -7714,10 +7369,10 @@
       "lifecycle": {
         "introduced": "2026-08-24",
         "revised": [],
-        "retired": null,
+        "retired": "2027-01",
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": null,
       "evidence_source": {
         "title": "IsAgentReady benchmark",
@@ -7760,7 +7415,7 @@
       "name": "Training crawler blocking",
       "verify": {
         "command": "curl -sf https://{domain}/robots.txt",
-        "rescan": "isagentready verify ia.training-crawler-blocking {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.training-crawler-blocking",
         "expect": "User-agent groups for the training crawlers that match your policy"
       },
       "fix": {
@@ -7806,7 +7461,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": null,
       "evidence_source": {
         "title": "agentready.org AR-FIND-01",
@@ -7854,7 +7509,7 @@
       "name": "TDMRep declaration",
       "verify": {
         "command": "curl -sf https://{domain}/.well-known/tdmrep.json | jq -e 'type == \"array\"'",
-        "rescan": "isagentready verify ia.tdmrep {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.tdmrep",
         "expect": "exit code 0"
       },
       "fix": {
@@ -7884,7 +7539,7 @@
         {
           "title": "W3C TDM Reservation Protocol",
           "kind": "spec",
-          "url": "https://www.w3.org/community/reports/tdmrep/CG-FINAL-tdmrep-20240202/"
+          "url": "https://www.w3.org/community/reports/tdmrep/CG-FINAL-tdmrep-20240510/"
         }
       ],
       "stage": "find",
@@ -7894,11 +7549,11 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": null,
       "evidence_source": {
         "title": "W3C TDM Reservation Protocol",
-        "url": "https://www.w3.org/community/reports/tdmrep/CG-FINAL-tdmrep-20240202/"
+        "url": "https://www.w3.org/community/reports/tdmrep/CG-FINAL-tdmrep-20240510/"
       },
       "why": "The W3C TDM Reservation Protocol lets a site reserve text and data mining rights in a machine-readable file. This check reports if the file exists. It does not change the score.",
       "profiles": [],
@@ -7937,7 +7592,7 @@
       "name": "ai.txt policy",
       "verify": {
         "command": "curl -sf https://{domain}/ai.txt",
-        "rescan": "isagentready verify ia.ai-txt {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.ai-txt",
         "expect": "HTTP 200 with a plain-text policy"
       },
       "fix": {
@@ -7977,7 +7632,7 @@
         "retired": null,
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": null,
       "evidence_source": {
         "title": "Spawning ai.txt",
@@ -8020,7 +7675,7 @@
       "name": "Web Bot Auth",
       "verify": {
         "command": "curl -sf https://{domain}/.well-known/http-message-signatures-directory | jq -e '.keys | length > 0'",
-        "rescan": "isagentready verify ia.web-bot-auth {domain} --rescan",
+        "rescan": "isagentready results {domain} --checkpoint ia.web-bot-auth",
         "expect": "exit code 0"
       },
       "fix": {
@@ -8032,7 +7687,7 @@
             "code_example": null
           },
           {
-            "action": "Publish the public key as a JWKS in the signatures directory.",
+            "action": "Publish the public key as a JWKS in the signatures directory. Serve it as application/http-message-signatures-directory+json.",
             "order": 2,
             "language": "json",
             "code_example": "{\n  \"keys\": [{\"kty\": \"OKP\", \"crv\": \"Ed25519\", \"x\": \"<base64url key>\"}]\n}"
@@ -8048,23 +7703,23 @@
       "aggregate": null,
       "references": [
         {
-          "title": "HTTP Message Signatures directory draft",
+          "title": "IETF Web Bot Auth: HTTP Message Signatures for automated traffic",
           "kind": "spec",
-          "url": "https://datatracker.ietf.org/doc/draft-meunier-http-message-signatures-directory/"
+          "url": "https://datatracker.ietf.org/doc/draft-ietf-webbotauth-httpsig-protocol/"
         }
       ],
       "stage": "find",
       "lifecycle": {
         "introduced": "2026-08-24",
         "revised": [],
-        "retired": null,
+        "retired": "2027-01",
         "replaced_by": null
       },
-      "methodology_version": "2026-10-30",
+      "methodology_version": "2027-01",
       "evidence_tier": null,
       "evidence_source": {
-        "title": "HTTP Message Signatures directory draft",
-        "url": "https://datatracker.ietf.org/doc/draft-meunier-http-message-signatures-directory/"
+        "title": "IETF Web Bot Auth: HTTP Message Signatures for automated traffic",
+        "url": "https://datatracker.ietf.org/doc/draft-ietf-webbotauth-httpsig-protocol/"
       },
       "why": "Web Bot Auth lets a bot sign its HTTP requests so that sites can verify it. A key directory at a well-known path publishes the public keys. This check reports if the directory exists.",
       "profiles": [],
@@ -8076,9 +7731,9 @@
           "name": "Web Bot Auth",
           "steps": [
             "Genereer een Ed25519-sleutelpaar voor je bot.",
-            "Publiceer de publieke sleutel als JWKS in de signatures directory."
+            "Publiceer de publieke sleutel als JWKS in de signatures directory. Lever die als application/http-message-signatures-directory+json."
           ],
-          "why": "Met Web Bot Auth ondertekent een bot zijn HTTP-requests, zodat sites hem kunnen verifieren. Een key directory op een well-known-pad publiceert de publieke sleutels. Deze check meldt of die directory bestaat.",
+          "why": "Met Web Bot Auth ondertekent een bot zijn HTTP-requests, zodat sites hem kunnen verifiëren. Een key directory op een well-known-pad publiceert de publieke sleutels. Deze check meldt of die directory bestaat.",
           "fix_summary": "Publiceer /.well-known/http-message-signatures-directory als je site een ondertekenende bot heeft.",
           "verify_expect": "exitcode 0"
         }
@@ -8097,7 +7752,385 @@
           "website"
         ]
       }
+    },
+    {
+      "id": "ia.semantic-structure",
+      "name": "Semantic structure and landmarks",
+      "verify": {
+        "command": null,
+        "rescan": "isagentready results {domain} --checkpoint ia.semantic-html",
+        "expect": null
+      },
+      "fix": {
+        "steps": [
+          {
+            "action": "Replace layout div elements with semantic elements.",
+            "order": 1,
+            "language": "html",
+            "code_example": "<header>...</header>\n<nav>...</nav>\n<main>\n  <article>...</article>\n</main>\n<footer>...</footer>"
+          },
+          {
+            "action": "Use one main element per page.",
+            "order": 2,
+            "language": null,
+            "code_example": null
+          }
+        ],
+        "summary": "Use main, nav, header, footer and article for the page structure.",
+        "skill": {
+          "name": "content-semantics",
+          "anchor": "ia.semantic-html"
+        }
+      },
+      "category": "semantics",
+      "aggregate": null,
+      "references": [
+        {
+          "title": "MDN Semantics in HTML",
+          "kind": "guide",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/Semantics#semantics_in_html"
+        },
+        {
+          "title": "W3C HTML5 Document Sections",
+          "kind": "spec",
+          "url": "https://www.w3.org/TR/html52/sections.html"
+        }
+      ],
+      "stage": "read",
+      "lifecycle": {
+        "introduced": "2027-01",
+        "revised": [
+          "2026-09-02"
+        ],
+        "retired": null,
+        "replaced_by": null
+      },
+      "methodology_version": "2027-01",
+      "evidence_tier": "standard",
+      "evidence_source": {
+        "title": "MDN Semantics in HTML",
+        "url": "https://developer.mozilla.org/en-US/docs/Glossary/Semantics#semantics_in_html"
+      },
+      "why": "Browser agents may combine the DOM, accessibility tree, and screenshots. Semantic elements like <main>, <nav>, and <article> provide durable structural meaning across those representations.",
+      "profiles": [
+        "ai_search_visibility",
+        "browser_agent_usability"
+      ],
+      "score_role": "core",
+      "legacy_id": "ia.semantic-structure",
+      "ar_strengths": {},
+      "i18n": {
+        "nl": {
+          "name": "Semantische structuur en landmarks",
+          "steps": [
+            "Vervang layout-div-elementen door semantische elementen.",
+            "Gebruik een main-element per pagina."
+          ],
+          "why": "Browseragents combineren de DOM, de accessibility tree en screenshots. Semantische elementen zoals <main>, <nav> en <article> geven blijvende structuur in al die weergaven.",
+          "fix_summary": "Gebruik main, nav, header, footer en article voor de paginastructuur.",
+          "verify_expect": null
+        }
+      },
+      "ar_practice_ids": [],
+      "strength": "MUST",
+      "ar_mapping": "none",
+      "evidence_type": "recommendation",
+      "detail_url": "https://isagentready.com/en/methodology/checkpoints/ia.semantic-structure",
+      "strength_source": "isagentready_policy",
+      "maturity": "essential",
+      "applicability": {
+        "mode": "always",
+        "condition": null,
+        "surfaces": [
+          "website"
+        ]
+      }
+    },
+    {
+      "id": "ia.site-identity-schema",
+      "name": "Site identity in JSON-LD",
+      "verify": {
+        "command": null,
+        "rescan": "isagentready results {domain} --checkpoint ia.organization-schema",
+        "expect": null
+      },
+      "fix": {
+        "steps": [
+          {
+            "action": "Add an Organization entity with name, url, logo and sameAs.",
+            "order": 1,
+            "language": "json",
+            "code_example": "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"Organization\",\n  \"@id\": \"https://example.com/#organization\",\n  \"name\": \"Example\",\n  \"url\": \"https://example.com\",\n  \"logo\": \"https://example.com/logo.png\"\n}"
+          },
+          {
+            "action": "Add a WebSite entity with name and url that refers to the Organization as publisher.",
+            "order": 2,
+            "language": null,
+            "code_example": null
+          }
+        ],
+        "summary": "Add Organization and WebSite JSON-LD with name and url to the home page.",
+        "skill": {
+          "name": "structured-data",
+          "anchor": "ia.organization-schema"
+        }
+      },
+      "category": "structured_data",
+      "aggregate": null,
+      "references": [
+        {
+          "title": "Schema.org Organization",
+          "kind": "spec",
+          "url": "https://schema.org/Organization"
+        },
+        {
+          "title": "Schema.org WebSite",
+          "kind": "spec",
+          "url": "https://schema.org/WebSite"
+        },
+        {
+          "title": "Google Structured Data Guide",
+          "kind": "guide",
+          "url": "https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data"
+        }
+      ],
+      "stage": "read",
+      "lifecycle": {
+        "introduced": "2027-01",
+        "revised": [],
+        "retired": null,
+        "replaced_by": null
+      },
+      "methodology_version": "2027-01",
+      "evidence_tier": "standard",
+      "evidence_source": {
+        "title": "agentready.org AR-READ-08",
+        "url": "https://www.agentready.org/#read"
+      },
+      "why": "Organization and WebSite schemas establish the brand identity in the knowledge graph. AI systems use them to attribute content and to build entity relations.",
+      "profiles": [
+        "ai_search_visibility"
+      ],
+      "score_role": "core",
+      "legacy_id": "ia.site-identity-schema",
+      "ar_strengths": {
+        "AR-READ-08": "SHOULD"
+      },
+      "i18n": {
+        "nl": {
+          "name": "Site-identiteit in JSON-LD",
+          "steps": [
+            "Voeg een Organization-entiteit toe met name, url, logo en sameAs.",
+            "Voeg een WebSite-entiteit toe met name en url die naar de Organization verwijst als publisher."
+          ],
+          "why": "Organization- en WebSite-schema's leggen de merkidentiteit vast in de knowledge graph. AI-systemen gebruiken ze om content toe te schrijven en entiteitsrelaties te bouwen.",
+          "fix_summary": "Voeg Organization- en WebSite-JSON-LD met name en url toe aan de homepage.",
+          "verify_expect": null
+        }
+      },
+      "ar_practice_ids": [
+        "AR-READ-08"
+      ],
+      "strength": "SHOULD",
+      "ar_mapping": "full",
+      "evidence_type": "recommendation",
+      "detail_url": "https://isagentready.com/en/methodology/checkpoints/ia.site-identity-schema",
+      "strength_source": "agentready",
+      "maturity": "essential",
+      "applicability": {
+        "mode": "always",
+        "condition": null,
+        "surfaces": [
+          "website"
+        ]
+      }
+    },
+    {
+      "id": "ia.agent-auth-metadata",
+      "name": "Agent auth metadata",
+      "verify": {
+        "command": "curl -sf https://{domain}/.well-known/oauth-protected-resource | jq -e '.resource and .authorization_servers'",
+        "rescan": "isagentready results {domain} --checkpoint ia.oauth-protected-resource",
+        "expect": "exit code 0"
+      },
+      "fix": {
+        "steps": [
+          {
+            "action": "Serve the RFC 9728 metadata.",
+            "order": 1,
+            "language": "json",
+            "code_example": "{\n  \"resource\": \"https://api.example.com\",\n  \"authorization_servers\": [\"https://example.com\"],\n  \"bearer_methods_supported\": [\"header\"]\n}"
+          },
+          {
+            "action": "Return WWW-Authenticate with resource_metadata on 401 responses.",
+            "order": 2,
+            "language": null,
+            "code_example": null
+          }
+        ],
+        "summary": "Publish /.well-known/oauth-protected-resource with the resource and its authorization servers.",
+        "skill": {
+          "name": "security-trust",
+          "anchor": "ia.oauth-protected-resource"
+        }
+      },
+      "category": "security",
+      "aggregate": null,
+      "references": [
+        {
+          "title": "RFC 9728: OAuth 2.0 Protected Resource Metadata",
+          "kind": "spec",
+          "url": "https://datatracker.ietf.org/doc/html/rfc9728"
+        }
+      ],
+      "stage": "act",
+      "lifecycle": {
+        "introduced": "2027-01",
+        "revised": [],
+        "retired": null,
+        "replaced_by": null
+      },
+      "methodology_version": "2027-01",
+      "evidence_tier": "emerging",
+      "evidence_source": {
+        "title": "agentready.org AR-ACT-01",
+        "url": "https://www.agentready.org/#act"
+      },
+      "why": "OAuth Protected Resource Metadata (RFC 9728) tells agents which authorization servers issue tokens for your APIs.",
+      "profiles": [
+        "api_tool_readiness",
+        "agentic_commerce"
+      ],
+      "score_role": "core",
+      "legacy_id": "ia.agent-auth-metadata",
+      "ar_strengths": {
+        "AR-ACT-01": "SHOULD"
+      },
+      "i18n": {
+        "nl": {
+          "name": "Auth-metadata voor agents",
+          "steps": [
+            "Lever de RFC 9728-metadata.",
+            "Geef WWW-Authenticate met resource_metadata terug op 401-responses."
+          ],
+          "why": "OAuth Protected Resource Metadata (RFC 9728) vertelt agents welke autorisatieservers tokens voor je API's uitgeven.",
+          "fix_summary": "Publiceer /.well-known/oauth-protected-resource met de resource en de autorisatieservers.",
+          "verify_expect": "exitcode 0"
+        }
+      },
+      "ar_practice_ids": [
+        "AR-ACT-01"
+      ],
+      "strength": "SHOULD",
+      "ar_mapping": "full",
+      "evidence_type": "scanner_data",
+      "detail_url": "https://isagentready.com/en/methodology/checkpoints/ia.agent-auth-metadata",
+      "strength_source": "agentready",
+      "maturity": "emerging",
+      "applicability": {
+        "mode": "detected_surface",
+        "condition": null,
+        "surfaces": [
+          "api",
+          "mcp",
+          "auth"
+        ]
+      }
+    },
+    {
+      "id": "ia.ai-training-token",
+      "name": "Shared AI training token",
+      "verify": {
+        "command": "curl -sf https://{domain}/robots.txt",
+        "rescan": "isagentready results {domain} --checkpoint ia.training-crawler-blocking",
+        "expect": "User-agent groups for the training crawlers that match your policy"
+      },
+      "fix": {
+        "steps": [
+          {
+            "action": "List the training crawlers that you want to allow or block, for example GPTBot, CCBot and Google-Extended.",
+            "order": 1,
+            "language": null,
+            "code_example": null
+          },
+          {
+            "action": "Add a User-agent group for each crawler with Allow or Disallow.",
+            "order": 2,
+            "language": "text",
+            "code_example": "User-agent: Google-Extended\nDisallow: /\n\nUser-agent: GPTBot\nAllow: /"
+          },
+          {
+            "action": "Keep search and user-triggered agents allowed, for example OAI-SearchBot and Claude-User.",
+            "order": 3,
+            "language": null,
+            "code_example": null
+          }
+        ],
+        "summary": "Set explicit rules for training crawlers that match your policy.",
+        "skill": {
+          "name": "ai-content-discovery",
+          "anchor": "ia.training-crawler-blocking"
+        }
+      },
+      "category": "training_exposure",
+      "aggregate": null,
+      "references": [
+        {
+          "title": "RFC 9309 - Robots Exclusion Protocol",
+          "kind": "spec",
+          "url": "https://www.rfc-editor.org/rfc/rfc9309"
+        }
+      ],
+      "stage": "find",
+      "lifecycle": {
+        "introduced": "2027-01",
+        "revised": [],
+        "retired": null,
+        "replaced_by": null
+      },
+      "methodology_version": "2027-01",
+      "evidence_tier": null,
+      "evidence_source": {
+        "title": "agentready.org AR-FIND-01",
+        "url": "https://www.agentready.org/#reachable"
+      },
+      "why": "Some crawlers collect data for model training. This check reports which training crawlers robots.txt blocks. It is policy information and does not change the score.",
+      "profiles": [],
+      "score_role": "informational",
+      "legacy_id": "te.7",
+      "ar_strengths": {
+        "AR-FIND-01": "MUST"
+      },
+      "i18n": {
+        "nl": {
+          "name": "Gedeeld AI-trainingstoken",
+          "steps": [
+            "Maak een lijst van de trainingscrawlers die je wilt toestaan of blokkeren, bijvoorbeeld GPTBot, CCBot en Google-Extended.",
+            "Voeg per crawler een User-agent-groep met Allow of Disallow toe.",
+            "Sta zoek- en gebruikersagents toe, bijvoorbeeld OAI-SearchBot en Claude-User."
+          ],
+          "why": "Sommige crawlers verzamelen data voor modeltraining. Deze check meldt welke trainingscrawlers robots.txt blokkeert. Het is beleidsinformatie en verandert de score niet.",
+          "fix_summary": "Zet expliciete regels voor trainingscrawlers die passen bij je beleid.",
+          "verify_expect": "User-agent-groepen voor de trainingscrawlers die passen bij je beleid"
+        }
+      },
+      "ar_practice_ids": [
+        "AR-FIND-01"
+      ],
+      "strength": null,
+      "ar_mapping": "partial",
+      "evidence_type": "scanner_data",
+      "detail_url": "https://isagentready.com/en/methodology/checkpoints/ia.ai-training-token",
+      "strength_source": null,
+      "maturity": null,
+      "applicability": {
+        "mode": "always",
+        "condition": null,
+        "surfaces": [
+          "website"
+        ]
+      }
     }
   ],
-  "methodology_version": "2026-10-30"
+  "methodology_version": "2027-01"
 }

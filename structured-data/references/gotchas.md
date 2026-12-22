@@ -185,7 +185,7 @@ Fields that exist but have empty values (`""`, `[]`, `null`) are worse than miss
 
 ## 6. @id without cross-references
 
-Adding `@id` to entities but never referencing them from other entities gives partial credit (7/10) but not full marks.
+Adding `@id` to entities but never referencing them from other entities gives partial credit.
 
 ### WRONG: @id present but never referenced
 

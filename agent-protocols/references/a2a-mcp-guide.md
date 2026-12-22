@@ -1,6 +1,6 @@
-# A2A, MCP, OpenAPI and agents.json Guide
+# A2A, MCP and OpenAPI Guide
 
-Reference for the agent protocols other than WebMCP: A2A Agent Cards, MCP server cards, OpenAPI documents and agents.json. For the points of each checkpoint, see the scoring document that the SKILL.md links to.
+Reference for the agent protocols other than WebMCP: A2A Agent Cards, MCP server cards and OpenAPI documents. For the points of each checkpoint, see the scoring document that the SKILL.md links to.
 
 ---
 
@@ -9,16 +9,14 @@ Reference for the agent protocols other than WebMCP: A2A Agent Cards, MCP server
 | Protocol | Purpose | Endpoint | Checkpoint |
 |---|---|---|---|
 | A2A Agent Card | Agent-to-agent capability card | `/.well-known/agent-card.json` | 4.3 |
-| MCP server card | MCP server discovery | `/.well-known/mcp/server-card.json` | 4.4, 4.18 |
+| MCP server card | MCP server discovery | `<MCP endpoint>/server-card` | 4.4, 4.18 |
 | OpenAPI | API description for agents | `/openapi.json` (and others) | 4.5, 4.17, 4.19 |
-| agents.json | Agent endpoint directory | `/.well-known/agents.json` | 4.6 |
 
 ### When to use which
 
 - **A2A Agent Card**: the site hosts an agent that other agents talk to.
 - **MCP server card**: the site runs an MCP server with tools or resources.
 - **OpenAPI**: the site has a REST API that agents call.
-- **agents.json**: the site has more than one agent endpoint to list.
 
 ---
 
@@ -94,11 +92,11 @@ To declare the Agent Payments Protocol, add the extension to the card:
 
 ## MCP Server Card (checkpoints 4.4 and 4.18)
 
-The scanner reads `/.well-known/mcp.json`, `/.well-known/mcp/server-card.json` and `/.well-known/mcp/server-cards.json` in this order.
+The scanner first reads a card that the AI Catalog (4.21) lists or holds inline. It then reads the MCP endpoint followed by `/server-card`, for example `https://example.com/mcp/server-card` (SEP-2127).
 
-- 4.4 passes when the card has a top-level `name` or `serverInfo.name` (SEP-1649). A legacy `mcpServers` map also passes.
-- A JSON document without these fields gives partial credit. An empty `{}` fails.
-- 4.18 checks the quality of the card: identity and version, transport type and endpoint, capabilities, auth metadata, and a description or instructions.
+- 4.4 passes with a card at one of these two places. A card at an older path (`/.well-known/mcp.json`, `/.well-known/mcp/server-card.json` or `/.well-known/mcp/server-cards.json`) gives partial credit.
+- An empty `{}` fails.
+- 4.18 checks the quality of the card: identity and version, transport type and endpoint, capabilities, auth, and a description or instructions. The auth needs a known type (`oauth2`, `bearer`, `apiKey` or `none`) or an `https` URL of protected resource metadata.
 
 ### Complete server card
 
@@ -111,6 +109,7 @@ The scanner reads `/.well-known/mcp.json`, `/.well-known/mcp/server-card.json` a
   "description": "Search products and read order status. Read-only tools need no token.",
   "websiteUrl": "https://example.com",
   "capabilities": { "tools": {}, "resources": {} },
+  "auth": { "type": "bearer" },
   "remotes": [
     {
       "type": "streamable-http",
@@ -123,6 +122,8 @@ The scanner reads `/.well-known/mcp.json`, `/.well-known/mcp/server-card.json` a
   ]
 }
 ```
+
+SEP-2127 does not define `capabilities` and `auth`. Checkpoint 4.18 reads them, and other clients ignore them.
 
 ### Live verification (checkpoint 4.20)
 
@@ -146,14 +147,17 @@ When a tool returns an interface, link the tool to a `ui://` resource with `_met
 
 Scanner stops at the first non-HTML response found.
 
-### Scoring
+### Results
 
-| Condition                                | Score |
-|------------------------------------------|-------|
-| OpenAPI 3.x (`"openapi": "3.x.x"`)      | 20    |
-| Swagger 2.x (`"swagger": "2.0"`)        | 15    |
-| Endpoint exists but not parseable        | 10    |
-| No endpoint found / all return HTML      | 0     |
+| Condition | Result |
+|---|---|
+| OpenAPI 3.x with one or more operations | pass |
+| OpenAPI 3.x without operations (`"paths": {}`) | partial |
+| Swagger 2.x (`"swagger": "2.0"`) | partial |
+| Endpoint exists, but the scanner cannot parse the document | partial |
+| No endpoint, or each endpoint returns HTML | fail |
+
+A site without an API does not lose points: the checkpoint counts only when the scanner finds an API.
 
 ### Minimum viable OpenAPI 3.x spec
 
@@ -377,77 +381,6 @@ paths:
 
 ---
 
-## agents.json (checkpoint 4.6)
-
-### Checked paths
-
-1. `/.well-known/agents.json` (checked first)
-2. `/agents.json`
-
-### Requirements
-
-- Must return valid JSON
-- Must be non-empty (not `{}` or `[]`)
-
-### Format
-
-```json
-{
-  "agents": [
-    {
-      "name": "Customer Support Agent",
-      "description": "Handles customer inquiries, returns, and order issues",
-      "url": "https://example.com/agents/support",
-      "protocol": "a2a",
-      "capabilities": ["text", "streaming"],
-      "skills": ["order-tracking", "returns", "faq"]
-    },
-    {
-      "name": "Product Advisor",
-      "description": "Recommends products based on needs and preferences",
-      "url": "https://example.com/agents/advisor",
-      "protocol": "a2a",
-      "capabilities": ["text"],
-      "skills": ["product-search", "comparison", "recommendations"]
-    },
-    {
-      "name": "Analytics API",
-      "description": "Provides site analytics and reporting data via MCP",
-      "url": "https://example.com/mcp/analytics",
-      "protocol": "mcp"
-    }
-  ]
-}
-```
-
-### Agent entry fields
-
-| Field          | Type   | Description                                   |
-|----------------|--------|-----------------------------------------------|
-| `name`         | string | Agent name                                    |
-| `description`  | string | What the agent does                           |
-| `url`          | string | Agent endpoint URL                            |
-| `protocol`     | string | Protocol type: `a2a`, `mcp`, `openapi`, etc.  |
-| `capabilities` | array  | Supported interaction modes                   |
-| `skills`       | array  | List of skill IDs or names                    |
-
-### Minimal passing agents.json
-
-```json
-{
-  "agents": [
-    {
-      "name": "My Agent",
-      "url": "https://example.com/agent"
-    }
-  ]
-}
-```
-
-Any valid, non-empty JSON passes. The scanner doesn't validate specific agent fields.
-
----
-
 ## Server Configuration
 
 ### Serving all well-known files (Nginx)
@@ -474,13 +407,11 @@ location /.well-known/ {
 
 ```javascript
 const agentCard = require('./well-known/agent-card.json');
-const serverCard = require('./well-known/mcp/server-card.json');
-const agentsJson = require('./well-known/agents.json');
+const serverCard = require('./mcp/server-card.json');
 const openapi = require('./openapi.json');
 
 app.get('/.well-known/agent-card.json', (req, res) => res.json(agentCard));
-app.get('/.well-known/mcp/server-card.json', (req, res) => res.json(serverCard));
-app.get('/.well-known/agents.json', (req, res) => res.json(agentsJson));
+app.get('/mcp/server-card', (req, res) => res.json(serverCard));
 app.get('/openapi.json', (req, res) => res.json(openapi));
 ```
 

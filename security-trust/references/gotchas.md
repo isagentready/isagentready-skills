@@ -12,12 +12,12 @@ A short `max-age` means browsers only remember the HSTS policy briefly, leaving 
 ```
 Strict-Transport-Security: max-age=86400
 ```
-This is only 1 day. Score: **10/20** (partial credit).
+This is only 1 day. Result: partial credit.
 
 ```
 Strict-Transport-Security: max-age=604800
 ```
-This is only 1 week. Score: **10/20** (partial credit).
+This is only 1 week. Result: partial credit.
 
 ### CORRECT
 ```
@@ -92,7 +92,7 @@ The scanner checks for directives that restrict resource loading:
 - `upgrade-insecure-requests`: no, this is trivial
 - `block-all-mixed-content`: no, this is trivial
 
-At least one non-trivial directive is required for full points.
+At least one non-trivial directive is required to pass.
 
 ---
 
@@ -217,7 +217,7 @@ Same scenario:
 ```
 
 ### All Safe Values
-Any of these score 10/10:
+Each of these passes:
 - `no-referrer`: sends nothing ever
 - `no-referrer-when-downgrade`: full URL for HTTPS→HTTPS, nothing for HTTPS→HTTP
 - `origin`: always sends origin only

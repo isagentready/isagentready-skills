@@ -247,7 +247,7 @@ https://search.google.com/search-console/robots-testing-tool
 2. Content-Type header contains `text/plain`
 3. Body is not HTML (no `<!DOCTYPE` or `<html>` tags)
 4. Contains at least one `User-agent:` directive
-5. AI crawler user-agents have explicit Allow directives
+5. No `Disallow` rule blocks a public page for an AI search or user agent (an explicit Allow is optional)
 6. `Sitemap:` directive points to a valid URL
 
 ## Server Configuration
