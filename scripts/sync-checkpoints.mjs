@@ -33,6 +33,10 @@ export const SKILL_BY_CATEGORY = Object.freeze({
 });
 
 const INFORMATIONAL_CATEGORY = "training_exposure";
+/** The informational checks with a fix workflow in SKILL.md. The others have only generated data. */
+const INFORMATIONAL_WORKFLOWS = ["ia.content-usage", "ia.ai-training-token"];
+/** Anchors of the catalog that name another checkpoint, without a `replaced_by` link between the two. */
+const ANCHOR_EXCEPTIONS = Object.freeze({ "ia.ai-training-token": "ia.training-crawler-blocking" });
 const SKILLS = [...new Set(Object.values(SKILL_BY_CATEGORY))];
 const STAGES = ["find", "read", "act"];
 const STRENGTHS = ["MUST", "SHOULD", "MAY", null];
@@ -171,7 +175,14 @@ export const isReadOnlyCommand = (command) => {
   });
 };
 
-const definitionErrors = (definition, ids) => {
+/** The anchors that `fix.skill.anchor` can name: the checkpoint, a checkpoint that it replaced, or a known exception. */
+const allowedAnchors = (definition, definitions) => [
+  definition.id,
+  ...definitions.filter((other) => other.lifecycle?.replaced_by === definition.id).map((other) => other.id),
+  ...(definition.id in ANCHOR_EXCEPTIONS ? [ANCHOR_EXCEPTIONS[definition.id]] : []),
+];
+
+const definitionErrors = (definition, definitions) => {
   const label = `${definition.legacy_id ?? "?"} (${definition.id ?? "?"})`;
   const errors = [];
   const add = (message) => errors.push(`${label}: ${message}`);
@@ -193,7 +204,8 @@ const definitionErrors = (definition, ids) => {
   if (!isRetired(definition)) {
     const expectedSkill = SKILL_BY_CATEGORY[definition.category];
     if (definition.fix?.skill?.name !== expectedSkill) add(`fix.skill.name must be ${expectedSkill}`);
-    if (!ids.has(definition.fix?.skill?.anchor)) add("fix.skill.anchor must be the stable id of a checkpoint");
+    const anchors = allowedAnchors(definition, definitions);
+    if (!anchors.includes(definition.fix?.skill?.anchor)) add(`fix.skill.anchor must be ${anchors.join(" or ")}`);
     if (definition.category !== INFORMATIONAL_CATEGORY && definition.strength === null) add("an active scored checkpoint needs a strength");
   }
 
@@ -220,9 +232,8 @@ const duplicateErrors = (definitions, field) => {
 
 /** Validates the catalog definitions against the contract fields this repository uses. */
 export const validateDefinitions = (definitions) => {
-  const ids = new Set(definitions.map((definition) => definition.id));
   return [
-    ...definitions.flatMap((definition) => definitionErrors(definition, ids)),
+    ...definitions.flatMap((definition) => definitionErrors(definition, definitions)),
     ...duplicateErrors(definitions, "id"),
     ...duplicateErrors(definitions, "legacy_id"),
   ];
@@ -280,7 +291,11 @@ const renderAggregate = (aggregate) => {
   return lines;
 };
 
+/** The catalog can give a checkpoint the fix of another checkpoint. That fix does not make this checkpoint pass. */
+const hasOwnFix = (definition) => definition.fix.skill.anchor === definition.id;
+
 const renderDetail = (definition, { linkSkill }) => {
+  const ownFix = hasOwnFix(definition);
   const lines = [
     `<a id="${definition.id}"></a>`,
     "",
@@ -292,13 +307,13 @@ const renderDetail = (definition, { linkSkill }) => {
     `- Score: ${scoreCell(definition)}`,
     `- AR practices: ${arCell(definition)} (mapping: ${definition.ar_mapping})`,
     `- Evidence type: \`${definition.evidence_type}\``,
-    `- Fix: ${definition.fix.summary}`,
   ];
+  if (ownFix) lines.push(`- Fix: ${definition.fix.summary}`);
   if (linkSkill) lines.push(`- Fix workflow: [SKILL.md](../SKILL.md#${definition.id})`);
   if (definition.evidence_source?.url) lines.push(`- Evidence source: ${link(definition.evidence_source)}`);
   if (definition.applicability?.mode) lines.push(`- Applicability: ${applicabilityText(definition.applicability)}`);
   if (definition.expected) lines.push(`- Pass condition: ${definition.expected}`);
-  if (definition.verify.expect) lines.push(`- Expected result: ${definition.verify.expect}`);
+  if (ownFix && definition.verify.expect) lines.push(`- Expected result: ${definition.verify.expect}`);
   lines.push(`- Rescan: \`${rescanCommand(definition)}\``);
   if (definition.detail_url) lines.push(`- Details: ${definition.detail_url}`);
   if (definition.why) lines.push("", `Why: ${definition.why}`);
@@ -308,6 +323,8 @@ const renderDetail = (definition, { linkSkill }) => {
   if (references.length > 0) {
     lines.push("", "References:", "", ...references.map((reference) => `- ${link(reference)}${reference.kind ? ` (${reference.kind})` : ""}`));
   }
+
+  if (!ownFix) return [...lines, "", "The catalog has no fix of its own for this checkpoint. Use the fix workflow and the verify step in SKILL.md.", ""];
 
   const steps = definition.fix.steps ?? [];
   if (steps.length > 0) lines.push("", "Steps:", "", ...renderSteps(steps));
@@ -361,7 +378,7 @@ export const renderReference = (skill, definitions, version) => {
       "",
       ...renderSummaryTable(informational),
       "",
-      ...informational.flatMap((definition) => renderDetail(definition, { linkSkill: false })),
+      ...informational.flatMap((definition) => renderDetail(definition, { linkSkill: INFORMATIONAL_WORKFLOWS.includes(definition.id) })),
     );
   }
   return `${lines.join("\n").trimEnd()}\n`;
@@ -411,8 +428,11 @@ const legacyPatterns = (definition) => {
 };
 
 /** The anchor of a replaced checkpoint can stay next to its replacement, so old links keep their target. */
-const withoutAlias = (markdown, definition) =>
-  definition.lifecycle.replaced_by ? markdown.replaceAll(anchorTag(definition.id), "") : markdown;
+const withoutAlias = (markdown, { id, lifecycle }) =>
+  lifecycle.replaced_by
+    ? markdown.replace(/(?:^<a id="[^"]+"><\/a>\n)+/gm, (group) =>
+        group.includes(anchorTag(lifecycle.replaced_by)) ? group.replace(anchorTag(id), "") : group)
+    : markdown;
 
 const retiredMentions = (markdown, definition) => {
   const errors = [];
@@ -443,6 +463,9 @@ export const checkSkill = ({ skill, markdown, definitions, version }) => {
     for (const anchor of new Set([definition.id, definition.fix.skill.anchor])) {
       if (!markdown.includes(anchorTag(anchor))) errors.push(`misses the anchor ${anchorTag(anchor)}`);
     }
+  }
+  for (const { id } of informationalForSkill(skill, definitions)) {
+    if (INFORMATIONAL_WORKFLOWS.includes(id) && !markdown.includes(anchorTag(id))) errors.push(`misses the anchor ${anchorTag(id)}`);
   }
   const known = new Set(definitions.flatMap((definition) => [definition.id, legacyCell(definition)]));
   for (const row of rows) {

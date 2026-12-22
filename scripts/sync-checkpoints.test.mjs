@@ -391,3 +391,36 @@ test("renderReference names the checkpoint itself in the heading and in the resc
   assert.match(output, /^- Score: yes$/m);
   assert.doesNotMatch(output, /ia\.semantic-html/);
 });
+
+test("validateDefinitions rejects the anchor of a checkpoint that the definition does not replace", () => {
+  const errorsFor = (anchor) =>
+    validateDefinitions([retiredWithReplacement, { ...merged, fix: { ...merged.fix, skill: { name: "content-semantics", anchor } } }, headings]);
+  assert.deepEqual(errorsFor("ia.semantic-structure"), []);
+  assert.deepEqual(errorsFor("ia.semantic-html"), []);
+  assert.ok(errorsFor("ia.heading-hierarchy").some((error) => error.includes("fix.skill.anchor")));
+});
+
+test("checkSkill fails when the anchor of a replaced checkpoint is not next to its replacement", () => {
+  const alias = '<a id="ia.semantic-html"></a>\n';
+  const moved = `${semanticsSkill.replace(alias, "")}\n${alias}`;
+  assert.ok(checkSemantics(moved).some((error) => error.includes("retired stable id ia.semantic-html")));
+});
+
+test("checkSkill fails when the workflow of an informational checkpoint has no anchor", () => {
+  const usage = { ...trainingCheck, id: "ia.content-usage", legacy_id: "te.6", fix: { ...trainingCheck.fix, skill: { name: "ai-content-discovery", anchor: "ia.content-usage" } } };
+  const checkUsage = (markdown) => checkSkill({ skill: "ai-content-discovery", markdown, definitions: [...definitions, usage], version: VERSION });
+  assert.ok(checkUsage(validSkill()).some((error) => error.includes('<a id="ia.content-usage">')));
+  assert.deepEqual(checkUsage(`${validSkill()}\n<a id="ia.content-usage"></a>\n### te.6 Content-Usage\n`), []);
+});
+
+test("renderReference does not show the fix of another checkpoint", () => {
+  const inherited = {
+    ...merged,
+    fix: { ...merged.fix, summary: "Old summary.", steps: [{ order: 1, action: "Old step." }] },
+    verify: { ...merged.verify, command: "curl -sf https://{domain}/old", expect: "old result" },
+  };
+  const output = renderReference("content-semantics", [retiredWithReplacement, inherited, headings], VERSION);
+  assert.doesNotMatch(output, /Old summary|Old step|\/old|old result/);
+  assert.match(output, /Fix workflow: \[SKILL\.md\]\(\.\.\/SKILL\.md#ia\.semantic-structure\)/);
+  assert.match(output, /Fix headings\./);
+});
