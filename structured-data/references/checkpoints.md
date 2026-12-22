@@ -283,8 +283,6 @@ curl -s -o /dev/null -w '%{http_code}\n' https://{domain}/contact
 - Rescan: `isagentready verify ia.site-identity-schema {domain} --rescan`
 - Details: https://isagentready.com/en/methodology/checkpoints/ia.site-identity-schema
 
-Why: Organization and WebSite schemas establish the brand identity in the knowledge graph. AI systems use them to attribute content and to build entity relations.
-
 References:
 
 - [Schema.org Organization](https://schema.org/Organization) (spec)

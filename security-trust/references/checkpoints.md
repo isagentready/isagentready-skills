@@ -392,8 +392,6 @@ No read-only shell check exists. Use the rescan command.
 - Rescan: `isagentready verify ia.agent-auth-metadata {domain} --rescan`
 - Details: https://isagentready.com/en/methodology/checkpoints/ia.agent-auth-metadata
 
-Why: OAuth Protected Resource Metadata (RFC 9728) tells agents which authorization servers issue tokens for your APIs.
-
 References:
 
 - [RFC 9728: OAuth 2.0 Protected Resource Metadata](https://datatracker.ietf.org/doc/html/rfc9728) (spec)

@@ -29,6 +29,7 @@ const definition = (overrides) => ({
   stage: "find",
   strength: "MUST",
   evidence_type: "scanner_data",
+  score_role: "core",
   fix: {
     summary: "Serve a plain-text robots.txt at the site root.",
     steps: [],
@@ -60,6 +61,7 @@ const trainingCheck = definition({
   legacy_id: "te.4",
   name: "ai.txt",
   category: "training_exposure",
+  score_role: "informational",
   ar_practice_ids: [],
   ar_mapping: "none",
   strength: null,
@@ -423,4 +425,14 @@ test("renderReference does not show the fix of another checkpoint", () => {
   assert.doesNotMatch(output, /Old summary|Old step|\/old|old result/);
   assert.match(output, /Fix workflow: \[SKILL\.md\]\(\.\.\/SKILL\.md#ia\.semantic-structure\)/);
   assert.match(output, /Fix headings\./);
+});
+
+test("validateDefinitions rejects an unknown score role", () => {
+  assert.ok(validateDefinitions([{ ...headings, score_role: "headline" }]).some((error) => error.includes("score_role")));
+});
+
+test("renderReference does not show the reason of another checkpoint", () => {
+  const output = renderReference("content-semantics", [retiredWithReplacement, { ...merged, why: "Old reason." }, { ...headings, why: "Own reason." }], VERSION);
+  assert.doesNotMatch(output, /Old reason/);
+  assert.match(output, /Why: Own reason/);
 });

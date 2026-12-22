@@ -196,6 +196,8 @@ const definitionErrors = (definition, definitions) => {
   if (!EVIDENCE_TYPES.includes(definition.evidence_type)) add(`evidence_type must be one of ${EVIDENCE_TYPES.join(", ")}`);
   if (!AR_MAPPINGS.includes(definition.ar_mapping)) add(`ar_mapping must be one of ${AR_MAPPINGS.join(", ")}`);
 
+  if (!(definition.score_role in SCORE_CELLS)) add(`score_role must be one of ${Object.keys(SCORE_CELLS).join(", ")}`);
+
   const arIds = definition.ar_practice_ids;
   if (!Array.isArray(arIds) || !arIds.every((arId) => AR_ID.test(arId))) add("ar_practice_ids must be AR-<STAGE>-<NN> values");
   if (definition.ar_mapping === "none" && Array.isArray(arIds) && arIds.length > 0) add("ar_mapping none needs empty ar_practice_ids");
@@ -243,7 +245,7 @@ const arCell = (definition) => (definition.ar_practice_ids.length > 0 ? definiti
 const strengthCell = (definition) => definition.strength ?? "info";
 const SCORE_CELLS = { core: "yes", bonus: "bonus", informational: "no" };
 /** If a checkpoint changes the score. The points and weights stay in the scoring document. */
-const scoreCell = (definition) => SCORE_CELLS[definition.score_role] ?? "unknown";
+const scoreCell = (definition) => SCORE_CELLS[definition.score_role];
 
 /** Renders the checkpoint table that sits between the markers in each SKILL.md. */
 export const renderTable = (definitions) =>
@@ -316,7 +318,7 @@ const renderDetail = (definition, { linkSkill }) => {
   if (ownFix && definition.verify.expect) lines.push(`- Expected result: ${definition.verify.expect}`);
   lines.push(`- Rescan: \`${rescanCommand(definition)}\``);
   if (definition.detail_url) lines.push(`- Details: ${definition.detail_url}`);
-  if (definition.why) lines.push("", `Why: ${definition.why}`);
+  if (ownFix && definition.why) lines.push("", `Why: ${definition.why}`);
   if (definition.aggregate) lines.push("", ...renderAggregate(definition.aggregate));
 
   const references = (definition.references ?? []).filter((reference) => reference?.url);

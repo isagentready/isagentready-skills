@@ -498,8 +498,6 @@ No read-only shell check exists. Use the rescan command.
 - Rescan: `isagentready verify ia.semantic-structure {domain} --rescan`
 - Details: https://isagentready.com/en/methodology/checkpoints/ia.semantic-structure
 
-Why: Browser agents may combine the DOM, accessibility tree, and screenshots. Semantic elements like <main>, <nav>, and <article> provide durable structural meaning across those representations.
-
 References:
 
 - [MDN Semantics in HTML](https://developer.mozilla.org/en-US/docs/Glossary/Semantics#semantics_in_html) (guide)

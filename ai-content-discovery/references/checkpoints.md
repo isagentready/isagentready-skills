@@ -758,8 +758,6 @@ curl -sf https://{domain}/robots.txt
 - Rescan: `isagentready verify ia.ai-training-token {domain} --rescan`
 - Details: https://isagentready.com/en/methodology/checkpoints/ia.ai-training-token
 
-Why: Some crawlers collect data for model training. This check reports which training crawlers robots.txt blocks. It is policy information and does not change the score.
-
 References:
 
 - [RFC 9309 - Robots Exclusion Protocol](https://www.rfc-editor.org/rfc/rfc9309) (spec)
