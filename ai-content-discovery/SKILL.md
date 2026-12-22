@@ -58,7 +58,7 @@ Strength is the agentready.org spec level (MUST, SHOULD, MAY). Strength does not
 | 1.15 | [`ia.pricing-page`](#ia.pricing-page) | First-party pricing page | AR-READ-11 | SHOULD | bonus |
 <!-- checkpoints:end -->
 
-Training exposure checks (te.2 to te.7) are informational and have no score. The workflows for te.6 and te.7 are in [AI usage preferences](#ai-usage-preferences). For the others, see [references/checkpoints.md](references/checkpoints.md#informational-checks).
+Training exposure checks (`te.*`) are informational and have no score. The workflows for te.6 and te.7 are in [AI usage preferences](#ai-usage-preferences). For the others, see [references/checkpoints.md](references/checkpoints.md#informational-checks).
 
 ## Fix Workflows
 
@@ -81,27 +81,28 @@ Verify: `curl -sfI https://example.com/robots.txt | grep -i '^content-type: text
 <a id="ia.ai-crawler-directives"></a>
 ### 1.2 AI crawler directives
 
-Passes when the AI search and user agents can fetch the homepage and the pages that it links. No mention passes, because RFC 9309 allows a crawler that no rule blocks. A rule that blocks the homepage or a linked page for an agent gives partial credit. A `Disallow: /` for all agents fails. A training opt-out for `GPTBot` or `ClaudeBot` does not count.
+The scanner tests the `*` group and these agents: `OAI-SearchBot`, `ChatGPT-User`, `Claude-SearchBot`, `Claude-User`, `PerplexityBot`, `Perplexity-User` and `Amazonbot`. Passes when each of them can fetch the homepage and the pages that it links. No mention passes, because RFC 9309 allows a crawler that no rule blocks. A rule that blocks a linked page gives partial credit. A rule that blocks the homepage for one of them, also for `*`, fails. A training opt-out for `GPTBot` or `ClaudeBot` does not count.
 
-1. Find the rule that blocks an AI search or user agent. A path rule in the `*` group also counts for each agent without its own group. The most specific rule wins, so `Allow: /` does not undo a longer `Disallow`.
-2. Give the agents their own group when the `*` group must stay strict. The full list is in [references/robots-txt-guide.md](references/robots-txt-guide.md).
+1. Remove `Disallow: /` from the `*` group. A separate group for the AI agents is not sufficient, because the scanner also tests `*`.
+2. Block only the paths that must stay private. Do not block a page that the homepage links. The most specific rule wins, so `Allow: /` does not undo a longer `Disallow`.
+3. To block training but allow search, use `Disallow: /` only for the training agents:
    ```
-   User-agent: OAI-SearchBot
-   User-agent: ChatGPT-User
-   User-agent: Claude-SearchBot
-   User-agent: Claude-User
-   User-agent: PerplexityBot
+   User-agent: *
    Allow: /
-   Disallow: /account
-   ```
-3. To block training but allow search, use `Disallow: /` only for the training agents.
+   Disallow: /internal/
 
-Verify: `curl -sf https://example.com/robots.txt | grep -iE '^(user-agent|allow|disallow):'` (expect no `Disallow` on a public page for these agents)
+   User-agent: GPTBot
+   User-agent: ClaudeBot
+   User-agent: Google-Extended
+   Disallow: /
+   ```
+
+Verify: `curl -sf https://example.com/robots.txt | grep -iE '^(user-agent|allow|disallow):'` (expect no `Disallow` for the homepage or a linked page in the `*` group and in the groups of these agents)
 
 <a id="ia.xml-sitemap"></a>
 ### 1.3 XML sitemap
 
-Passes when a `Sitemap:` line in robots.txt, `/sitemap.xml` or `/sitemap_index.xml` returns XML with `<urlset>` or `<sitemapindex>`.
+Passes when a `Sitemap:` line in robots.txt names a sitemap that returns XML with `<urlset>` or `<sitemapindex>`. A valid sitemap at `/sitemap.xml` or `/sitemap_index.xml` without a `Sitemap:` line gives partial credit. Dead URLs, URLs on another origin and incorrect `lastmod` values also give partial credit.
 
 1. Generate the sitemap with the framework (Next.js `sitemap.ts`, WordPress `/wp-sitemap.xml`, Django `django.contrib.sitemaps`).
    ```xml
@@ -112,12 +113,12 @@ Passes when a `Sitemap:` line in robots.txt, `/sitemap.xml` or `/sitemap_index.x
    ```
 2. Add `Sitemap: https://example.com/sitemap.xml` to robots.txt.
 
-Verify: `curl -sf https://example.com/sitemap.xml | grep -qE '<(urlset|sitemapindex)'`
+Verify: `curl -sf https://example.com/robots.txt | grep -i '^sitemap:'` and `curl -sf https://example.com/sitemap.xml | grep -E '<(urlset|sitemapindex)'`
 
 <a id="ia.llms-txt"></a>
 ### 1.4 llms.txt
 
-Passes when `/llms.txt` returns `text/plain` or `text/markdown`, starts with a `#` heading and has one or more URLs. A `/llms-full.txt` file gives a bonus.
+Passes when `/llms.txt` returns `text/plain` or `text/markdown`, starts with a `#` heading and has Markdown links to pages of the site that return 2xx. A dead link, or no link to the site itself, gives partial credit. A `/llms-full.txt` file is optional and does not change the result.
 
 1. Write `/llms.txt`:
    ```markdown
@@ -146,7 +147,7 @@ Verify: `curl -sfI https://example.com/ | grep -i '^x-robots-tag'` (expect no li
 <a id="ia.content-freshness"></a>
 ### 1.6 Content freshness signals
 
-Passes when JSON-LD has `dateModified` or the page has `article:modified_time`. `datePublished` or `<time datetime>` gives partial credit. A `Last-Modified` header alone gives less.
+Applies to editorial pages, such as articles. Passes when JSON-LD has a valid `dateModified` or the page has `article:modified_time`. A valid `datePublished`, `article:published_time` or `<time itemprop="datePublished" datetime="...">` gives partial credit. The scanner does not read the `Last-Modified` header or a `<time>` element without `itemprop`.
 
 1. Add the dates to the JSON-LD of the page:
    ```json
@@ -179,26 +180,29 @@ Verify: `curl -sfI -H 'Accept: text/markdown' https://example.com/ | grep -iE '^
 <a id="ia.bot-accessibility"></a>
 ### 1.8 HTTP bot accessibility
 
-This checkpoint is the access gate. Passes when the homepage returns 2xx with readable content. A bot challenge, a 401, a 403 or another error fails. Then the scan has no score, no grade and no other findings, so fix this checkpoint first.
+This checkpoint is the access gate. Passes when the homepage returns 2xx with readable content. A bot challenge, a 401, a 403 or another error fails. A challenge page with status 200 also fails. Then the report has no score, no grade and no other findings, so fix this checkpoint first.
 
-1. Find the block. Compare the status code for a browser user agent and for an AI user agent.
-2. Add a WAF exception for verified AI crawlers. Cloudflare: Security, WAF, Custom rules, "User Agent contains GPTBot", action Skip.
+1. Find the block. Compare the response for a browser user agent with the response for the scanner. The scanner sends `Mozilla/5.0 (compatible; IsAgentReady/1.0; +https://isagentready.com)`.
+2. Add a WAF exception for the user agent of the scanner and for the AI crawlers that you allow. An exception for `GPTBot` only does not admit the scanner. Cloudflare: Security, WAF, Custom rules, "User Agent contains IsAgentReady", action Skip.
 3. Do not rate-limit the homepage for crawlers that respect robots.txt.
 
-Verify: `curl -s -o /dev/null -w '%{http_code}' -A 'Mozilla/5.0 (compatible; GPTBot/1.0)' https://example.com/`
+Verify: `curl -s -A 'Mozilla/5.0 (compatible; IsAgentReady/1.0; +https://isagentready.com)' -w '\n%{http_code}\n' https://example.com/ | tail -c 2000` (expect 200 and the content of the page, not a challenge)
 
 <a id="ia.link-headers"></a>
 ### 1.9 Link response headers
 
-Passes when the homepage sends `Link` headers (RFC 8288) with two or more of `api-catalog`, `service-desc`, `service-doc`, `sitemap`, `describedby` and `related`. One rel gives partial credit.
+For a site with an API: passes when the homepage sends a `Link` header (RFC 8288) with `api-catalog`, `service-desc` or `service-doc`, and the scanner can read the target on the same origin. One verified link is sufficient. A `sitemap` or `related` link does not count.
 
-1. Add the header on the homepage response:
+For a site without an API: passes when the homepage links a discovery resource that the scanner can read, such as `/llms.txt`, `/AGENTS.md` or a well-known file. The link can be in the page content, in the metadata or in the `Link` header.
+
+1. Add the header on the homepage response. For a site with an API:
    ```nginx
-   add_header Link '</.well-known/api-catalog>; rel="api-catalog", </sitemap.xml>; rel="sitemap"' always;
+   add_header Link '</.well-known/api-catalog>; rel="api-catalog"' always;
    ```
-2. Make sure that each target URL returns 200.
+   For a site without an API, add a link to the page, for example `<a href="/llms.txt">llms.txt</a>`.
+2. Make sure that the target returns 2xx with valid content for its type.
 
-Verify: `curl -sfI https://example.com/ | grep -i '^link:'`
+Verify: `curl -sfI https://example.com/ | grep -i '^link:'` (API) or `curl -sf https://example.com/ | grep -oE 'href="[^"]*(llms\.txt|AGENTS\.md|\.well-known/)[^"]*"'` (no API)
 
 <a id="ia.soft-404"></a>
 ### 1.13 Soft-404 hygiene
@@ -259,7 +263,9 @@ Found when the homepage response or robots.txt has a `Content-Usage` value with 
 2. Or send the response header `Content-Usage: train-ai=n, search=y`.
 3. Replace a `Content-Signal:` line. Write `y` and `n`, not `yes` and `no`.
 
-Verify: `curl -sf https://example.com/robots.txt | grep -i '^content-usage:'`
+Verify robots.txt: `curl -sf https://example.com/robots.txt | grep -i '^content-usage:'`
+
+Verify the header: `curl -sfI https://example.com/ | grep -i '^content-usage:'` (one of the two is sufficient)
 
 <a id="ia.ai-training-token"></a>
 ### te.7 Shared AI training token
@@ -278,7 +284,7 @@ Verify: `curl -sf https://example.com/robots.txt | grep -iA2 '^user-agent: *__us
 
 1. robots.txt returns the HTML 404 page with status 200.
 2. robots.txt or llms.txt has `Content-Type: text/html`.
-3. `User-agent: *` with `Disallow: /` blocks all AI crawlers.
+3. `User-agent: *` with `Disallow: /` fails 1.2, also when the AI agents have their own group.
 4. The CDN drops `Vary: Accept`, so Markdown and HTML mix in the cache.
 5. A catch-all route returns 200 for every path (soft 404).
 

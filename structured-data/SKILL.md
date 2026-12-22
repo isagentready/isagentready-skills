@@ -88,26 +88,38 @@ Passes when the HTML has valid schema.org JSON-LD with an `Organization` or `Web
 2. Use the production host in `url`, not a staging host or a platform host.
 3. Make sure that the JSON is valid. A trailing comma breaks the block. See [references/json-ld-patterns.md](references/json-ld-patterns.md) for `SearchAction` and more types.
 
-Verify: `curl -sf https://example.com/ | grep -oE '"@type": *"(Organization|WebSite)"|"url": *"[^"]*"'`
+Verify: `curl -sf https://example.com/ | grep -oE '"@type": *"(Organization|WebSite)"|"url": *"[^"]*"'` (expect the `url` on the production host of the site)
 
 <a id="ia.high-value-schema"></a>
 ### 2.3 High-value schema types
 
-Passes when the page has one high-value type with its required properties. The types are Article, NewsArticle, BlogPosting, Product, SoftwareApplication, WebApplication, MobileApplication, LocalBusiness, Service, FAQPage, QAPage, HowTo, Course, JobPosting, VideoObject, Event and Recipe.
+Applies when the scanner can see what the page is about. Four kinds of page count:
 
-1. Select the type that matches the page content. For example, a product page:
+| Page | Schema type |
+|---|---|
+| Editorial | Article, NewsArticle or BlogPosting |
+| Product | Product |
+| Local business | LocalBusiness |
+| Service | Service |
+
+The scanner sees the kind from `og:type`, an `itemtype`, one `<article>` with an `<h1>` and text, or an entity of these types whose `url`, `@id` or `mainEntityOfPage` is the URL of the page. Without such a sign, the scan skips the check. Other types, such as SoftwareApplication, do not count here.
+
+Passes when the entity for the kind of page has its required properties.
+
+1. Select the type that matches the page content. Set `url` to the URL of the page. For example, a product page:
    ```json
    {
      "@context": "https://schema.org",
      "@type": "Product",
      "name": "Planner Pro",
+     "url": "https://example.com/products/planner-pro",
      "description": "Project planning software for small teams",
      "offers": { "@type": "Offer", "price": "12.00", "priceCurrency": "USD" }
    }
    ```
 2. Fill all required properties. The templates for each type are in [references/schema-types.md](references/schema-types.md).
 
-Verify: `curl -sf https://example.com/ | grep -oE '"@type": *"[A-Za-z]+"' | sort -u`
+Verify: `curl -sf https://example.com/products/planner-pro | grep -oE '"@type": *"[A-Za-z]+"' | sort -u`
 
 <a id="ia.entity-linking"></a>
 ### 2.4 Entity linking via @id
@@ -165,16 +177,17 @@ Verify: `curl -sf https://example.com/ | grep -q '"FAQPage"'` (on a page with a 
 <a id="ia.author-attribution"></a>
 ### 2.8 Author attribution
 
-Passes when JSON-LD has an `author` with `@type` Person or Organization and a `name`. `<meta name="author">` or `rel="author"` gives partial credit.
+Applies to editorial pages only (see 2.3). Passes when the JSON-LD entity of the article has an `author` with `@type` Person or Organization and a `name`. `<meta name="author">` or `rel="author"` gives partial credit.
 
 1. Add the author to the content entity:
    ```json
    { "@context": "https://schema.org", "@type": "Article", "headline": "Plan a sprint",
+     "url": "https://example.com/blog/plan-a-sprint",
      "author": { "@type": "Person", "name": "Jane Smith", "url": "https://example.com/authors/jane" } }
    ```
 2. For company content, use `"@type": "Organization"`. Do not use a plain string as the author.
 
-Verify: `curl -sf https://example.com/ | grep -qE '"author"|name="author"|rel="author"'`
+Verify: `curl -sf https://example.com/blog/plan-a-sprint | grep -oE '"author": *\{[^}]*\}'` (expect a `@type` and a `name`)
 
 <a id="ia.trust-pages"></a>
 ### 2.9 Trust anchor pages

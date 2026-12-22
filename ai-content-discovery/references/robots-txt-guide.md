@@ -16,7 +16,7 @@ AI crawlers (GPTBot, ClaudeBot, etc.) check robots.txt before crawling, just lik
 ### Content-Type
 - **Must** be served as `Content-Type: text/plain`
 - If served as `text/html`, crawlers may ignore it
-- The IsAgentReady scanner will fail this checkpoint if Content-Type is wrong
+- The IsAgentReady scanner gives partial credit when the rules are valid but the Content-Type is wrong
 
 ### HTTP Status
 - **200**: File is read and rules are applied

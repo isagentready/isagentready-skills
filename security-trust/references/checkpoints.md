@@ -386,11 +386,9 @@ No read-only shell check exists. Use the rescan command.
 - Score: yes
 - AR practices: AR-ACT-01 (mapping: full)
 - Evidence type: `scanner_data`
-- Fix: Publish /.well-known/oauth-protected-resource with the resource and its authorization servers.
 - Fix workflow: [SKILL.md](../SKILL.md#ia.agent-auth-metadata)
 - Evidence source: [agentready.org AR-ACT-01](https://www.agentready.org/#act)
 - Applicability: detected_surface (api, mcp, auth)
-- Expected result: exit code 0
 - Rescan: `isagentready verify ia.agent-auth-metadata {domain} --rescan`
 - Details: https://isagentready.com/en/methodology/checkpoints/ia.agent-auth-metadata
 
@@ -400,21 +398,4 @@ References:
 
 - [RFC 9728: OAuth 2.0 Protected Resource Metadata](https://datatracker.ietf.org/doc/html/rfc9728) (spec)
 
-Steps:
-
-1. Serve the RFC 9728 metadata.
-
-   ```json
-   {
-     "resource": "https://api.example.com",
-     "authorization_servers": ["https://example.com"],
-     "bearer_methods_supported": ["header"]
-   }
-   ```
-2. Return WWW-Authenticate with resource_metadata on 401 responses.
-
-Verify:
-
-```bash
-curl -sf https://{domain}/.well-known/oauth-protected-resource | jq -e '.resource and .authorization_servers'
-```
+The catalog has no fix of its own for this checkpoint. Use the fix workflow and the verify step in SKILL.md.

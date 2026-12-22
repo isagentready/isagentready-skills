@@ -133,21 +133,33 @@ Verify: `curl -sfI https://example.com/ | grep -iE '^x-frame-options|frame-ances
 <a id="ia.cors"></a>
 ### 5.7 CORS
 
-Applies to the public API operation that 4.19 verifies. Passes when preflight and GET give matching `Access-Control-Allow-*` headers, no wildcard with credentials and `Vary: Origin` for a dynamic origin.
+Applies to the public API operation that 4.19 verifies. The scanner sends a preflight for `GET` with the origin `https://isagentready.com` and the header `Content-Type`. Then it sends the GET. Passes when both responses permit that origin, the preflight permits the method and the header, and a dynamic origin has `Vary: Origin`. A wildcard with credentials fails. An API that sends no CORS headers skips the check.
 
-1. Answer the preflight and the GET with the same policy:
+1. For a public API without cookies, permit each origin on the preflight and on the GET. Never combine `*` with `Access-Control-Allow-Credentials: true`:
+   ```js
+   app.use("/api", (req, res, next) => {
+     res.set({
+       "Access-Control-Allow-Origin": "*",
+       "Access-Control-Allow-Methods": "GET",
+       "Access-Control-Allow-Headers": "Content-Type, Accept",
+     });
+     return req.method === "OPTIONS" ? res.sendStatus(204) : next();
+   });
+   ```
+2. When only some origins are permitted, use a list. The check passes only when the list has `https://isagentready.com`. Do not add an origin only for the score:
    ```js
    const allowed = new Set(["https://app.example.com", "https://agent.example"]);
    app.use("/api", (req, res, next) => {
      const origin = req.get("Origin");
      if (allowed.has(origin)) res.set({ "Access-Control-Allow-Origin": origin, Vary: "Origin" });
-     res.set({ "Access-Control-Allow-Methods": "GET", "Access-Control-Allow-Headers": "Accept" });
+     res.set({ "Access-Control-Allow-Methods": "GET", "Access-Control-Allow-Headers": "Content-Type, Accept" });
      return req.method === "OPTIONS" ? res.sendStatus(204) : next();
    });
    ```
-2. For a public API without cookies, `Access-Control-Allow-Origin: *` is correct. Never combine `*` with `Access-Control-Allow-Credentials: true`.
 
-Verify: `curl -sI -H 'Origin: https://agent.example' https://example.com/api | grep -iE '^(access-control-|vary)'`
+Verify the GET: `curl -s -o /dev/null -D - -H 'Origin: https://isagentready.com' https://example.com/api/status | grep -iE '^(access-control-|vary)'`
+
+The preflight needs an `OPTIONS` request, so no read-only shell check exists for it. Use the rescan command.
 
 <a id="ia.referrer-policy"></a>
 ### 5.9 Referrer-Policy
@@ -221,9 +233,9 @@ One valid document gives partial credit. An OpenAPI document that declares and r
    ```
 3. On a 401 from the API, send `WWW-Authenticate: Bearer resource_metadata="https://example.com/.well-known/oauth-protected-resource"`.
 
-Verify the resource: `curl -sf https://example.com/.well-known/oauth-protected-resource | jq -e '.resource and (.authorization_servers | length > 0)'`
+Verify the resource: `curl -sf https://example.com/.well-known/oauth-protected-resource | jq -e '(.resource | startswith("https://example.com")) and (.authorization_servers[0] | startswith("https://"))'`
 
-Verify the server: `curl -sf https://auth.example.com/.well-known/oauth-authorization-server | jq -e '.issuer and (.code_challenge_methods_supported | index("S256"))'`
+Verify the server: `curl -sf https://auth.example.com/.well-known/oauth-authorization-server | jq -e '.issuer == "https://auth.example.com" and (.authorization_endpoint or .token_endpoint) and (.code_challenge_methods_supported | index("S256") != null) and (.scopes_supported | length > 0)'` (the scopes can also be in the resource document)
 
 ## Key Gotchas
 

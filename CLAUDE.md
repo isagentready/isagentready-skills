@@ -35,10 +35,10 @@ The IsAgentReady checkpoint catalog is the source of truth. `scripts/sync-checkp
 - After a methodology change, refresh the snapshot from the live endpoint and run the sync.
 - When a definition has no `verify.rescan` field, the script uses `isagentready verify <stable id> {domain} --rescan`.
 - The generated `references/checkpoints.md` shows `why`, the references, the evidence source, the applicability and the scanner data (`aggregate`) when the catalog gives them.
-- Category to skill: `discovery` = ai-content-discovery, `structured_data` = structured-data, `semantics` = content-semantics, `agent_protocols` = agent-protocols, `security` = security-trust. Training exposure checks (`te.*`) are informational. They have no row in the SKILL.md table. Their data is in `ai-content-discovery/references/checkpoints.md`.
+- Category to skill: `discovery` = ai-content-discovery, `structured_data` = structured-data, `semantics` = content-semantics, `agent_protocols` = agent-protocols, `security` = security-trust. Training exposure checks (`te.*`) are informational. They have no row in the SKILL.md table. The checks in `INFORMATIONAL_WORKFLOWS` of the script have a fix workflow with an anchor in SKILL.md. Their data is in `ai-content-discovery/references/checkpoints.md`.
 - The `Score` column comes from `score_role`: `core` is `yes`, `bonus` is `bonus`, `informational` is `no`.
 - A checkpoint that started in methodology `2027-01` has no numeric legacy id. Its `legacy_id` is the stable id. The table shows `-`, and its heading has only the name.
-- When the catalog replaces a checkpoint (`lifecycle.replaced_by`), keep its anchor next to the anchor of the new checkpoint, so old links work. `fix.skill.anchor` can name such an anchor, and `--check` fails when it is missing. Do not mention the old id in the text.
+- When the catalog replaces a checkpoint (`lifecycle.replaced_by`), keep its anchor next to the anchor of the new checkpoint, so old links work. `fix.skill.anchor` can name such an anchor, and `--check` fails when it is missing or in another place. When it names another checkpoint, the generated reference shows no fix steps, because that fix does not make this checkpoint pass. Do not mention the old id in the text.
 - When `verify.rescan` names another checkpoint, the script uses the command from the stable id.
 - Never copy points or weights into a skill. Link to `https://isagentready.com/api/v2/methodology/<version>/scoring`.
 

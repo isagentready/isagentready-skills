@@ -1,6 +1,6 @@
 # Schema Types Reference
 
-Complete JSON-LD templates for all schema types checked by IsAgentReady.com (checkpoints `ia.site-identity-schema` and 2.3). Each template is copy-paste ready: replace placeholder values with your actual data.
+Complete JSON-LD templates for common schema types (checkpoints `ia.site-identity-schema` and 2.3). Each template is copy-paste ready: replace placeholder values with your actual data.
 
 ## Identity Types (checkpoint `ia.site-identity-schema`)
 
@@ -61,7 +61,9 @@ Required: `name`, `url`.
 
 ---
 
-## Content Types (Checkpoint 2.3)
+## Content Types
+
+Checkpoint 2.3 reads only Article, NewsArticle, BlogPosting, Product, LocalBusiness and Service. The other templates help other clients and do not change that checkpoint. Add the `url` of the page to the entity, so the scanner can connect the entity to the page.
 
 ### Article
 

@@ -127,7 +127,7 @@ SEP-2127 does not define `capabilities` and `auth`. Checkpoint 4.18 reads them, 
 
 ### Live verification (checkpoint 4.20)
 
-The scanner connects to the same-origin Streamable HTTP endpoint from the card. It tries `server/discover` (MCP 2026-07-28) first. It falls back to `initialize` only when the server returns an exact method-not-found error. It lists the advertised tools and resources. It sends one random invalid method and expects HTTP 404 with method-not-found. It never calls a tool and sends no credentials.
+The scanner connects to the same-origin Streamable HTTP endpoint from the card. It tries `server/discover` (MCP 2026-07-28) first. It falls back to `initialize` only when the server returns an exact method-not-found error. It lists the advertised tools and resources. It sends one random invalid method and expects the JSON-RPC error `-32601`. The HTTP status must be 404 after `server/discover` and 2xx after `initialize`. It never calls a tool and sends no credentials.
 
 ### MCP Apps (checkpoint 4.25)
 

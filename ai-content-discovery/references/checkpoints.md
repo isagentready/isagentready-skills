@@ -710,6 +710,7 @@ curl -sf https://{domain}/ai.txt
 - AR practices: none (mapping: none)
 - Evidence type: `recommendation`
 - Fix: Declare your content-use preferences with a Content-Usage rule in robots.txt or an HTTP header.
+- Fix workflow: [SKILL.md](../SKILL.md#ia.content-usage)
 - Evidence source: [AIPREF Content-Usage attachment draft (work in progress)](https://ietf-wg-aipref.github.io/drafts/draft-ietf-aipref-attach.html)
 - Applicability: always (website)
 - Expected result: A Content-Usage line with valid AIPREF vocabulary
@@ -751,10 +752,9 @@ curl -sf https://{domain}/robots.txt
 - Score: no
 - AR practices: AR-FIND-01 (mapping: partial)
 - Evidence type: `scanner_data`
-- Fix: Set explicit rules for training crawlers that match your policy.
+- Fix workflow: [SKILL.md](../SKILL.md#ia.ai-training-token)
 - Evidence source: [agentready.org AR-FIND-01](https://www.agentready.org/#reachable)
 - Applicability: always (website)
-- Expected result: User-agent groups for the training crawlers that match your policy
 - Rescan: `isagentready verify ia.ai-training-token {domain} --rescan`
 - Details: https://isagentready.com/en/methodology/checkpoints/ia.ai-training-token
 
@@ -764,22 +764,4 @@ References:
 
 - [RFC 9309 - Robots Exclusion Protocol](https://www.rfc-editor.org/rfc/rfc9309) (spec)
 
-Steps:
-
-1. List the training crawlers that you want to allow or block, for example GPTBot, CCBot and Google-Extended.
-2. Add a User-agent group for each crawler with Allow or Disallow.
-
-   ```text
-   User-agent: Google-Extended
-   Disallow: /
-
-   User-agent: GPTBot
-   Allow: /
-   ```
-3. Keep search and user-triggered agents allowed, for example OAI-SearchBot and Claude-User.
-
-Verify:
-
-```bash
-curl -sf https://{domain}/robots.txt
-```
+The catalog has no fix of its own for this checkpoint. Use the fix workflow and the verify step in SKILL.md.

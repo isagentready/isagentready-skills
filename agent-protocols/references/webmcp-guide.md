@@ -108,7 +108,7 @@ Rules:
 
 ## Coverage (checkpoint 4.9)
 
-The scanner counts visible forms, search inputs, action buttons and filter controls. Content under `hidden`, `inert`, `template`, `script`, `style` or `noscript` does not count. Annotate the search, filter and main action forms first. Aim for 50% or more coverage.
+The scanner counts visible forms, search inputs, action buttons and filter controls. Content under `hidden`, `inert`, `template`, `script`, `style` or `noscript` does not count. Annotate the search, filter and main action forms first. The checkpoint passes with 75% or more coverage.
 
 ---
 

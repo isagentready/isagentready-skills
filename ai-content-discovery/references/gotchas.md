@@ -358,14 +358,14 @@ Blocks the entire site for GPTBot.
 
 ## 13. Last-Modified Header Without JSON-LD Dates
 
-Relying solely on the `Last-Modified` HTTP header for freshness gives partial credit only. AI systems prefer structured date data.
+The scanner does not read the `Last-Modified` HTTP header for freshness. An editorial page with only this header fails checkpoint 1.6.
 
 **WRONG: Only server header:**
 ```
 HTTP/2 200
 Last-Modified: Fri, 01 Mar 2024 14:30:00 GMT
 ```
-This scores partial credit because AI systems cannot always access HTTP headers when processing cached content.
+This fails, because an AI system that reads the stored page does not have the HTTP headers.
 
 **CORRECT: JSON-LD dates (full credit):**
 ```html

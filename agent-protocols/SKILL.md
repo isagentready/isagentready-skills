@@ -105,9 +105,9 @@ Verify: `curl -sf https://example.com/ | grep -oE 'tool(name|description|paramde
 <a id="ia.interactive-surface-coverage"></a>
 ### 4.9 Interactive surface coverage
 
-Applies when the page has WebMCP annotations or tools (4.1 or 4.7). Counts the visible forms, search inputs, action buttons and filter controls. Passes when tool annotations cover them. Hidden, `inert` and `template` content does not count.
+Applies when the page has WebMCP annotations or tools (4.1 or 4.7). Counts the visible forms, search inputs, action buttons and filter controls. Passes when tool annotations cover 75% or more of them. Less coverage gives partial credit. Hidden, `inert` and `template` content does not count.
 
-1. Annotate each search, filter and main action form as in 4.1. Aim for 50% or more coverage.
+1. Annotate each search, filter and main action form as in 4.1, until 75% or more has a tool.
 
 Verify: `curl -sf https://example.com/ | grep -c '<form'` (compare with the tool forms from 4.1)
 
@@ -139,7 +139,7 @@ Verify: `curl -sf https://example.com/.well-known/agent-card.json | jq -e '.name
 <a id="ia.mcp-discovery"></a>
 ### 4.4 MCP discovery
 
-Passes when the scanner finds an MCP server card in the AI Catalog (4.21), or at the MCP endpoint followed by `/server-card`. A card at an older path, such as `/.well-known/mcp.json` or `/.well-known/mcp/server-card.json`, gives partial credit.
+Passes when the scanner finds an MCP server card in the AI Catalog (4.21), or at `/mcp/server-card`. The scanner does not guess another MCP endpoint, so list a card at a different path in the AI Catalog. A card at an older path, such as `/.well-known/mcp.json` or `/.well-known/mcp/server-card.json`, gives partial credit.
 
 1. Publish a server card (SEP-2127), for example at `https://example.com/mcp/server-card`:
    ```json
@@ -151,9 +151,9 @@ Passes when the scanner finds an MCP server card in the AI Catalog (4.21), or at
      "remotes": [{ "type": "streamable-http", "url": "https://example.com/mcp" }]
    }
    ```
-2. List the card in the AI Catalog.
+2. List the card in the AI Catalog. This is necessary when the card is not at `/mcp/server-card`.
 
-Verify: `curl -sf https://example.com/mcp/server-card | jq -e '.name and .version and any(.remotes[]?; .url | startswith("https://"))'`
+Verify: `curl -sf https://example.com/mcp/server-card | jq -e '.name and .version and any(.remotes[]?; .type == "streamable-http" and (.url | startswith("https://")))'`
 
 <a id="ia.mcp-server-card"></a>
 ### 4.18 MCP server card quality
@@ -162,22 +162,25 @@ Applies when 4.4 finds a card. The check wants a name and version, a transport t
 
 1. Extend the card from 4.4 with `"capabilities": { "tools": {} }` and `"auth": { "type": "oauth2" }`. For a public server, use `"auth": { "type": "none" }`. SEP-2127 does not define these two fields. See [references/a2a-mcp-guide.md](references/a2a-mcp-guide.md).
 
-Verify: `curl -sf https://example.com/mcp/server-card | jq -e '.version and .description and (.remotes | length > 0) and .capabilities and .auth'`
+Verify: `curl -sf https://example.com/mcp/server-card | jq -e '.name and .version and .description and any(.remotes[]?; .type == "streamable-http" and (.url | startswith("https://"))) and (.capabilities | has("tools") or has("resources") or has("prompts")) and ((.auth.type // "") | test("^(oauth2|bearer|apiKey|none)$"))'`
 
 <a id="ia.mcp-live"></a>
 ### 4.20 Live MCP verification
 
-The scanner connects to a same-origin Streamable HTTP endpoint. It sends discovery and list requests only. It never calls a tool. A card without an endpoint fails. The check does not apply when the site has no card and `/mcp` does not answer as an MCP server.
+The scanner connects to a same-origin Streamable HTTP endpoint. It sends discovery and list requests, and one request with an unknown method. It never calls a tool. A card without an endpoint fails. The check does not apply when the site has no card and `/mcp` does not answer as an MCP server.
 
 1. Serve the MCP endpoint on the same origin as the card, for example `https://example.com/mcp`.
-2. Support `server/discover` (MCP 2026-07-28) or `initialize`. Return method-not-found (HTTP 404, JSON-RPC error) for unknown methods.
+2. Support `server/discover` (MCP 2026-07-28) or the older `initialize`.
+3. Return the JSON-RPC error `-32601` (method not found) for an unknown method. The HTTP status depends on the protocol of the server:
+   - `server/discover`: HTTP 404.
+   - `initialize`: HTTP 200. A 404 fails the check.
 
 Verify: MCP needs a POST request, so no read-only shell check exists. Use the rescan command.
 
 <a id="ia.mcp-apps"></a>
 ### 4.25 MCP Apps UI resources
 
-Applies when 4.20 verifies the MCP endpoint. Passes when a tool in `tools/list` has `_meta.ui.resourceUri`, or `resources/list` has `ui://` resources that return `text/html;profile=mcp-app`.
+Applies when 4.20 verifies the MCP endpoint. Passes when a tool in `tools/list` has `_meta.ui.resourceUri`, or `resources/list` has a `ui://` resource, and the scanner can read that resource as `text/html;profile=mcp-app`. A declared resource that the scanner cannot read gives partial credit.
 
 1. Link the tool to a UI resource:
    ```json
@@ -200,7 +203,7 @@ Passes with OpenAPI 3.x at `/openapi.json`, `/openapi.yaml`, `/swagger.json`, `/
        "responses": { "200": { "description": "The status" } } } } } }
    ```
 
-Verify: `curl -sf https://example.com/openapi.json | jq -e '(.openapi | startswith("3.")) and (.paths | length > 0)'`
+Verify: `curl -sf https://example.com/openapi.json | jq -e '(.openapi | startswith("3.")) and ([.paths[] | objects | keys[] | select(test("^(get|put|post|delete|options|head|patch|trace)$"))] | length > 0)'`
 
 <a id="ia.openapi-quality"></a>
 ### 4.17 OpenAPI actionability quality
@@ -241,11 +244,11 @@ Verify: `curl -s -H 'Accept: application/json' https://example.com/api/isagentre
 <a id="ia.api-rate-limits"></a>
 ### 4.23 API rate-limit headers
 
-Inspects the responses of 4.19 and 4.22. Passes with `RateLimit`, `RateLimit-Policy` or `RateLimit-Limit`. Only `X-RateLimit-*` or `Retry-After` gives partial credit.
+Inspects the responses of 4.19 and 4.22. Passes with a valid `RateLimit` or `RateLimit-Policy` header. Only `RateLimit-Limit`, `X-RateLimit-*` or `Retry-After` gives partial credit. A malformed `RateLimit` header does not count.
 
 1. Send the standard headers on API responses: `RateLimit-Policy: "default";q=60;w=60` and `RateLimit: "default";r=59;t=60`.
 
-Verify: `curl -sfI https://example.com/api | grep -iE '^(ratelimit|ratelimit-policy|ratelimit-limit):'`
+Verify: `curl -sfI https://example.com/api | grep -iE '^(ratelimit|ratelimit-policy):'`
 
 <a id="ia.api-catalog"></a>
 ### 4.10 API Catalog (RFC 9727)
@@ -274,30 +277,30 @@ Passes when the site has a valid AI Catalog and advertises it two times: with a 
    ```
 2. Advertise it with `<link rel="ai-catalog" href="/.well-known/ai-catalog.json">` and the header `Link: </.well-known/ai-catalog.json>; rel="ai-catalog"`.
 
-Verify: `curl -sf https://example.com/.well-known/ai-catalog.json | jq -e '.specVersion and (.entries | length > 0)'` and `curl -sfI https://example.com/ | grep -i '^link:.*ai-catalog'`
+Verify: `curl -sf https://example.com/.well-known/ai-catalog.json | jq -e '.specVersion and (.entries | length > 0)'` and `curl -sfI https://example.com/ | grep -i '^link:.*ai-catalog'` and `curl -sf https://example.com/ | grep -oiE '<link[^>]*ai-catalog[^>]*>'` (all three must match)
 
 <a id="ia.agent-skills-index"></a>
 ### 4.11 Agent Skills index
 
-Passes when `/.well-known/agent-skills/index.json` (or `/.well-known/skills/index.json`) has a `skills` array. Each entry needs `name`, `type`, `description`, `url` and `digest`.
+Passes when `/.well-known/agent-skills/index.json` (or `/.well-known/skills/index.json`) declares the v0.2.0 `$schema` and has a non-empty `skills` array. Each entry needs `name`, `type` (`skill-md` or `archive`), `description`, `url` and `digest`. The digest is `sha256:` and the 64 hexadecimal characters of the hash. Another `$schema` or an invalid entry gives partial credit.
 
-1. Publish the index (v0.2.0):
+1. Publish the index. Replace `<64 hex>` with the SHA-256 hash of the file:
    ```json
    { "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
      "skills": [{ "name": "place-order", "type": "skill-md", "description": "Place an order",
        "url": "https://example.com/.well-known/agent-skills/place-order/SKILL.md", "digest": "sha256:<64 hex>" }] }
    ```
 
-Verify: `curl -sf https://example.com/.well-known/agent-skills/index.json | jq -e '.skills | all(.name and .type and .description and .url and .digest)'`
+Verify: `curl -sf https://example.com/.well-known/agent-skills/index.json | jq -e '(."$schema" == "https://schemas.agentskills.io/discovery/0.2.0/schema.json") and (.skills | length > 0 and all(.name and (.type == "skill-md" or .type == "archive") and .description and .url and (.digest | test("^sha256:[0-9a-fA-F]{64}$"))))'`
 
 <a id="ia.developer-docs-link"></a>
 ### 4.24 Developer docs discoverability
 
-Applies when the site has an API, MCP or A2A surface. Passes when the homepage links to `/docs`, `/developers`, `/api`, `/api-docs`, `/documentation` or `/reference`, or sends a `Link` header with `rel="service-doc"`.
+Applies when the site has an API, MCP or A2A surface. Passes when the homepage links to `/docs`, `/developers`, `/dev`, `/api-docs`, `/api/docs`, `/api/reference`, `/documentation` or `/reference`, or to a docs host such as `docs.example.com`. A link with the text "API docs" or "Developer documentation" also passes. A link to `/api` with the text "API" does not. The check also passes when the homepage sends a `Link` header with `rel="service-doc"`.
 
 1. Add a docs link to the main navigation: `<a href="/docs">Developer docs</a>`.
 
-Verify: `curl -sf https://example.com/ | grep -oE 'href="/(docs|developers|api|api-docs|documentation|reference)[/"]'`
+Verify: `curl -sf https://example.com/ | grep -oE 'href="[^"]*/(docs|developers?|dev|api-docs|api/docs|api/reference|documentation|reference)[/"]'`
 
 <a id="ia.docs-answer"></a>
 ### 4.30 Docs pages that answer
@@ -315,31 +318,37 @@ Verify: `curl -sf https://example.com/docs | grep -cE '<code[^>]*class="[^"]*lan
 <a id="ia.sdk-cli"></a>
 ### 4.28 SDKs and CLI
 
-Passes when the docs link to npm, PyPI, crates.io or Homebrew, the docs show install commands, or llms.txt or the AI Catalog lists a CLI.
+Passes when the site shows an SDK and a CLI. Only one of the two gives partial credit.
 
-1. Publish the SDK or CLI. Add the install command to the docs and to llms.txt:
-   ```markdown
-   ## Tools
-   - [CLI](https://www.npmjs.com/package/@example/cli): `npm install -g @example/cli`
+- SDK: the homepage or a docs page links to a package registry such as npm, PyPI or crates.io, and the link text contains "SDK".
+- CLI: a docs page or llms.txt shows the install command of the CLI in a code element, or a page links to Homebrew.
+
+1. Publish the SDK and the CLI. Add both to a docs page:
+   ```html
+   <h2>Tools</h2>
+   <p><a href="https://www.npmjs.com/package/@example/sdk">Example SDK</a></p>
+   <pre><code class="language-bash">npm install -g @example/cli</code></pre>
    ```
+2. List both in llms.txt.
 
-Verify: `curl -sf https://example.com/llms.txt | grep -iE 'npm|pypi|crates.io|brew|cli'`
+Verify: `curl -sf https://example.com/docs | grep -iE 'SDK</a>|npm install -g|brew install'` (expect a line for the SDK and a line for the CLI)
 
 <a id="ia.agent-task-access"></a>
 ### 4.29 MCP server or CLI for task sites
 
-Applies when the site has an API, MCP, commerce or auth surface. Passes when 4.20 verifies an MCP server or 4.28 finds a CLI.
+Applies when the site has an API, MCP, commerce or auth surface. Passes when 4.20 verifies an MCP server that lists a tool with an action. A verified server with only read-only tools or resources gives partial credit. A CLI (4.28) without a verified MCP server also gives partial credit, because the scanner does not run a CLI.
 
-1. Give agents one direct path to the tasks of the site: a verified MCP server (4.4 and 4.20) or a CLI (4.28).
+1. Give agents a verified MCP server (4.4 and 4.20) with a tool for the main task of the site, for example a tool that creates an order.
+2. Set `annotations.readOnlyHint` to `true` only for a tool that changes nothing.
 
 Verify: this check uses the results of 4.20 and 4.28. Use the rescan command.
 
 <a id="ia.nlweb-ask"></a>
 ### 4.26 NLWeb ask endpoint
 
-Experimental. The scanner sends a fixed, harmless GET to `/ask?query=` and looks for an NLWeb `ask` tool on `/mcp`. It wants JSON with schema.org `results`.
+Experimental. The scanner sends a fixed, harmless GET to `/ask?query=` and looks for an NLWeb `ask` tool on the MCP server that 4.20 verifies. Passes with both: JSON with schema.org `results` and the `ask` tool. One of the two gives partial credit.
 
-1. Serve the NLWeb ask endpoint:
+1. Serve the NLWeb ask endpoint, and add an `ask` tool to the MCP server:
    ```json
    { "query": "help", "results": [{ "@type": "Article", "name": "Getting started", "url": "https://example.com/docs/start" }] }
    ```
@@ -399,11 +408,11 @@ Verify: `curl -sf https://example.com/.well-known/acp.json | jq -e '(.flows | le
 <a id="ia.ap2"></a>
 ### 4.16 AP2
 
-Passes when the A2A Agent Card from 4.3 declares the AP2 extension in `capabilities.extensions`. A top-level `extensions` list is the older form.
+Passes when the A2A Agent Card from 4.3 declares the AP2 extension in `capabilities.extensions`. The `uri` must be exactly `https://github.com/google-agentic-commerce/ap2/v1`.
 
 1. Add to the card: `"capabilities": { "extensions": [{ "uri": "https://github.com/google-agentic-commerce/ap2/v1", "required": false }] }`.
 
-Verify: `curl -sf https://example.com/.well-known/agent-card.json | jq -e '[.capabilities.extensions[]?.uri] | any(test("ap2"))'`
+Verify: `curl -sf https://example.com/.well-known/agent-card.json | jq -e '[.capabilities.extensions[]?.uri] | any(. == "https://github.com/google-agentic-commerce/ap2/v1")'`
 
 <a id="ia.agent-checkout"></a>
 ### 4.27 Agent checkout (Link, ACP checkout)

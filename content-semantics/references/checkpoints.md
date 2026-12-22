@@ -492,7 +492,6 @@ No read-only shell check exists. Use the rescan command.
 - Score: yes
 - AR practices: none (mapping: none)
 - Evidence type: `recommendation`
-- Fix: Use main, nav, header, footer and article for the page structure.
 - Fix workflow: [SKILL.md](../SKILL.md#ia.semantic-structure)
 - Evidence source: [MDN Semantics in HTML](https://developer.mozilla.org/en-US/docs/Glossary/Semantics#semantics_in_html)
 - Applicability: always (website)
@@ -506,20 +505,4 @@ References:
 - [MDN Semantics in HTML](https://developer.mozilla.org/en-US/docs/Glossary/Semantics#semantics_in_html) (guide)
 - [W3C HTML5 Document Sections](https://www.w3.org/TR/html52/sections.html) (spec)
 
-Steps:
-
-1. Replace layout div elements with semantic elements.
-
-   ```html
-   <header>...</header>
-   <nav>...</nav>
-   <main>
-     <article>...</article>
-   </main>
-   <footer>...</footer>
-   ```
-2. Use one main element per page.
-
-Verify:
-
-No read-only shell check exists. Use the rescan command.
+The catalog has no fix of its own for this checkpoint. Use the fix workflow and the verify step in SKILL.md.

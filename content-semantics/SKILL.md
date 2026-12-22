@@ -79,9 +79,9 @@ Verify: `curl -sf https://example.com/ | sed -e 's/<[^>]*>//g' | tr -s ' \n' | w
 <a id="ia.heading-hierarchy"></a>
 ### 3.2 Heading hierarchy
 
-Passes when the page has exactly one `<h1>`, does not skip levels and has no empty headings.
+Passes when the page has an `<h1>`, does not skip levels and has no empty headings. More than one `<h1>` with text also passes.
 
-1. Keep one `<h1>` for the page title. Change other `<h1>` elements to `<h2>`.
+1. Give the page an `<h1>` with the page title. One `<h1>` for each page is the clearest structure, but it is not necessary for the checkpoint.
 2. Add the missing level when a heading jumps from `<h1>` to `<h3>`:
    ```html
    <h1>Planner Pro</h1>
@@ -98,7 +98,7 @@ Verify: no read-only shell check gives a pass or fail. Use the rescan command.
 <a id="ia.landmarks-aria"></a>
 ### Semantic structure and landmarks
 
-Passes when the page has `<header>`, `<nav>`, `<main>`, `<article>` or `<section>`, and `<footer>` with content, and each repeated landmark has its own accessible label. A missing element or a repeated landmark without a distinct label gives partial credit.
+Passes when the page has a visible `<main>` with text and a visible heading with text inside it, and each repeated landmark has its own accessible label. Regions such as `<header>` and `<footer>` without a usable `<main>` give partial credit. A repeated landmark without a distinct label also gives partial credit.
 
 1. Replace the layout `<div>` wrappers with semantic elements. Give each landmark that occurs more than one time a distinct `aria-label`:
    ```html
@@ -108,14 +108,15 @@ Passes when the page has `<header>`, `<nav>`, `<main>`, `<article>` or `<section
      <footer><nav aria-label="Footer"><a href="/privacy">Privacy</a></nav></footer>
    </body>
    ```
-2. Use one `<main>` for each page. Do not add redundant roles such as `<main role="main">`.
+2. Keep the main heading of the page inside `<main>`, not in `<header>`.
+3. Use one `<main>` for each page. Do not add redundant roles such as `<main role="main">`.
 
 Verify: `curl -sf https://example.com/ | grep -oE '<(header|nav|main|article|section|footer)[^>]*>' | sort | uniq -c`
 
 <a id="ia.image-alt"></a>
 ### 3.5 Image alt text
 
-Passes when each `<img>` has an `alt` attribute. A page without images passes. `alt=""` is correct for decorative images.
+Passes when each `<img>` has an `alt` attribute. A page without images skips this check. `alt=""` is correct for decorative images.
 
 1. Write a short description for each content image. Use `alt=""` for decorative images:
    ```html
@@ -151,21 +152,21 @@ Verify: `curl -sf https://example.com/ | grep -ciE '>(click here|read more|learn
 <a id="ia.form-labels"></a>
 ### 3.9 Form label coverage
 
-Passes when each visible form field has a label: `<label for>`, a wrapping `<label>`, `aria-label`, `aria-labelledby`, `title` or `placeholder`. A page without fields skips this check.
+Passes when each visible form field has a label: `<label for>`, a wrapping `<label>`, `aria-label` or `aria-labelledby`. A `title` or a `placeholder` does not count. A page without fields skips this check.
 
 1. Connect a label to each field:
    ```html
    <label for="email">Email address</label>
    <input id="email" name="email" type="email">
    ```
-2. Use a visible `<label>` when possible. A `placeholder` alone is a weak label.
+2. Use a visible `<label>` when possible. Do not use a `placeholder` as the label.
 
 Verify: no read-only shell check gives a pass or fail. Use the rescan command.
 
 <a id="ia.form-autocomplete"></a>
 ### 3.10 Form field autocomplete
 
-Passes when 80% or more of the text, email, tel, url, password and search fields have an `autocomplete` attribute. 40% or more gives partial credit.
+Applies to fields for personal data, such as a name, an email address, a phone number, an address or a password. Search fields and fields with `autocomplete="off"` do not count. Passes when 80% or more of these fields have a valid purpose, such as `autocomplete="email"`. 40% or more gives partial credit. The value `on` is not a purpose.
 
 1. Add the correct token to each field:
    ```html
@@ -251,7 +252,7 @@ Verify: `curl -sf https://example.com/ | grep -oE 'aria-(expanded|selected|check
 
 ## Key Gotchas
 
-1. Each component adds its own `<h1>`, so the page has many.
+1. The page title is in a `<div>`, so the page has no `<h1>`.
 2. `<img src="...">` without `alt` fails. `alt=""` is correct for decoration.
 3. A `<div id="root"></div>` shell has no text for agents.
 4. `aria-hidden="true"` on a modal backdrop that contains the modal hides the modal.

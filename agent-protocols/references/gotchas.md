@@ -262,7 +262,7 @@ info:
 |---|---|
 | 4.1 | Page HTML and same-origin scripts |
 | 4.3 | `/.well-known/agent-card.json`, then `/.well-known/agent.json` |
-| 4.4 | Card in the AI Catalog, then `<MCP endpoint>/server-card`, then the older paths `/.well-known/mcp.json`, `/.well-known/mcp/server-card.json`, `/.well-known/mcp/server-cards.json` |
+| 4.4 | Card in the AI Catalog, then `/mcp/server-card`, then the older paths `/.well-known/mcp.json`, `/.well-known/mcp/server-card.json`, `/.well-known/mcp/server-cards.json` |
 | 4.5 | `/openapi.json`, `/openapi.yaml`, `/swagger.json`, `/api-docs`, `/.well-known/openapi` |
 | 4.10 | `/.well-known/api-catalog` |
 | 4.11 | `/.well-known/agent-skills/index.json`, `/.well-known/skills/index.json` |
