@@ -102,7 +102,7 @@ Applies when the scanner can see what the page is about. Four kinds of page coun
 | Local business | LocalBusiness |
 | Service | Service |
 
-The scanner sees the kind from `og:type`, an `itemtype`, one `<article>` with an `<h1>` and text, or an entity of these types whose `url`, `@id` or `mainEntityOfPage` is the URL of the page. Without such a sign, the scan skips the check. Other types, such as SoftwareApplication, do not count here.
+The scanner sees the kind from `og:type`, an `itemtype`, one `<article>` with an `<h1>` and a `<p>` with text, or an entity of these types whose `url`, `@id` or `mainEntityOfPage` is the URL of the page. Without such a sign, the scan skips the check. Other types, such as SoftwareApplication, do not count here.
 
 Passes when the entity for the kind of page has its required properties.
 

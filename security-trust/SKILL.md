@@ -91,10 +91,11 @@ Verify: `curl -sfI https://example.com/ | head -1`
 <a id="ia.hsts"></a>
 ### 5.3 HSTS
 
-Passes when `Strict-Transport-Security` has `max-age` of 31536000 or more. `includeSubDomains` is better. A short `max-age` gives partial credit.
+Passes when `Strict-Transport-Security` has `max-age` of 31536000 or more and `includeSubDomains`. A short `max-age`, or no `includeSubDomains`, gives partial credit.
 
-1. Add the header: `add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;`
-2. Add `preload` and submit the domain at [hstspreload.org](https://hstspreload.org) when all subdomains use HTTPS.
+1. Make sure that each subdomain serves HTTPS. A browser blocks a subdomain without HTTPS after this header.
+2. Add the header: `add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;`
+3. Add `preload` and submit the domain at [hstspreload.org](https://hstspreload.org) when all subdomains use HTTPS.
 
 Verify: `curl -sfI https://example.com/ | grep -i '^strict-transport-security'`
 
@@ -133,7 +134,7 @@ Verify: `curl -sfI https://example.com/ | grep -iE '^x-frame-options|frame-ances
 <a id="ia.cors"></a>
 ### 5.7 CORS
 
-Applies to the public API operation that 4.19 verifies. The scanner sends a preflight for `GET` with the origin `https://isagentready.com` and the header `Content-Type`. Then it sends the GET. Passes when both responses permit that origin, the preflight permits the method and the header, and a dynamic origin has `Vary: Origin`. A wildcard with credentials fails. An API that sends no CORS headers skips the check.
+Applies to the public API operation that 4.19 verifies. The scanner sends a preflight for `GET` with the origin `https://isagentready.com` and the header `Content-Type`. Then it sends the GET. Passes when both responses permit that origin, the preflight permits the method and the header, and a dynamic origin has `Vary: Origin`. A wildcard with credentials fails. An API that does not permit the preflight fails, also when it sends no CORS headers. Do not open a private API for the score.
 
 1. For a public API without cookies, permit each origin on the preflight and on the GET. Never combine `*` with `Access-Control-Allow-Credentials: true`:
    ```js
@@ -213,6 +214,7 @@ Applies when the site has an API or an MCP server that needs auth. Passes when a
 
 - `/.well-known/oauth-protected-resource` has a `resource` on the origin of the site, and `authorization_servers` with an `https` URL.
 - The first authorization server publishes RFC 8414 or OpenID Connect metadata. Its `issuer` equals that server URL.
+- The server metadata has an `https` URL in `authorization_endpoint` or `token_endpoint`.
 - The server metadata has `S256` in `code_challenge_methods_supported`. One of the two documents has `scopes_supported`.
 
 One valid document gives partial credit. An OpenAPI document that declares and requires a security scheme also gives partial credit. The authorization server can be on another domain, for example an identity provider.
@@ -233,9 +235,11 @@ One valid document gives partial credit. An OpenAPI document that declares and r
    ```
 3. On a 401 from the API, send `WWW-Authenticate: Bearer resource_metadata="https://example.com/.well-known/oauth-protected-resource"`.
 
-Verify the resource: `curl -sf https://example.com/.well-known/oauth-protected-resource | jq -e '(.resource | startswith("https://example.com")) and (.authorization_servers[0] | startswith("https://"))'`
+Verify the resource: `curl -sf https://example.com/.well-known/oauth-protected-resource | jq -e '(.resource | test("^https://example\\.com(/|$)")) and (.authorization_servers[0] | startswith("https://"))'`
 
-Verify the server: `curl -sf https://auth.example.com/.well-known/oauth-authorization-server | jq -e '.issuer == "https://auth.example.com" and (.authorization_endpoint or .token_endpoint) and (.code_challenge_methods_supported | index("S256") != null) and (.scopes_supported | length > 0)'` (the scopes can also be in the resource document)
+Verify the server: `curl -sf https://auth.example.com/.well-known/oauth-authorization-server | jq -e '.issuer == "https://auth.example.com" and any(.authorization_endpoint, .token_endpoint; (. // "") | startswith("https://")) and (.code_challenge_methods_supported | index("S256") != null)'`
+
+Verify the scopes: one of the two documents must have a non-empty `scopes_supported`. One is sufficient.
 
 ## Key Gotchas
 

@@ -118,7 +118,7 @@ Verify: `curl -sf https://example.com/robots.txt | grep -i '^sitemap:'` and `cur
 <a id="ia.llms-txt"></a>
 ### 1.4 llms.txt
 
-Passes when `/llms.txt` returns `text/plain` or `text/markdown`, starts with a `#` heading and has Markdown links to pages of the site that return 2xx. A dead link, or no link to the site itself, gives partial credit. A `/llms-full.txt` file is optional and does not change the result.
+Passes when `/llms.txt` returns `text/plain` or `text/markdown`, starts with a `#` heading and has a link. The scanner tests a sample of the Markdown links to the site itself. A dead link, or only Markdown links to other sites, gives partial credit. A file without a link fails. A `/llms-full.txt` file is optional and does not change the result.
 
 1. Write `/llms.txt`:
    ```markdown
@@ -180,11 +180,13 @@ Verify: `curl -sfI -H 'Accept: text/markdown' https://example.com/ | grep -iE '^
 <a id="ia.bot-accessibility"></a>
 ### 1.8 HTTP bot accessibility
 
-This checkpoint is the access gate. Passes when the homepage returns 2xx with readable content. A bot challenge, a 401, a 403 or another error fails. A challenge page with status 200 also fails. Then the report has no score, no grade and no other findings, so fix this checkpoint first.
+This checkpoint is the access gate. Passes when the homepage returns 2xx with readable content. A bot challenge, a 401, a 403 or another error fails. A challenge page with status 200 also fails. Then the report has no score and no grade. It shows only this finding and the robots.txt policy, so fix this checkpoint first.
 
 1. Find the block. Compare the response for a browser user agent with the response for the scanner. The scanner sends `Mozilla/5.0 (compatible; IsAgentReady/1.0; +https://isagentready.com)`.
-2. Add a WAF exception for the user agent of the scanner and for the AI crawlers that you allow. An exception for `GPTBot` only does not admit the scanner. Cloudflare: Security, WAF, Custom rules, "User Agent contains IsAgentReady", action Skip.
-3. Do not rate-limit the homepage for crawlers that respect robots.txt.
+2. Let the scanner and the AI crawlers that you allow read the public pages without a challenge. An exception for `GPTBot` only does not admit the scanner. Any client can send this user agent, so limit the exception:
+   - Match the user agent and the JA4 fingerprint together. Both are on https://isagentready.com/en/scanner-identity.
+   - Skip only the rule that sends the challenge, and only for public pages. Do not skip the other WAF rules.
+3. Keep the rate limits. Make sure that they permit the requests of one scan.
 
 Verify: `curl -s -A 'Mozilla/5.0 (compatible; IsAgentReady/1.0; +https://isagentready.com)' -w '\n%{http_code}\n' https://example.com/ | tail -c 2000` (expect 200 and the content of the page, not a challenge)
 
@@ -254,7 +256,7 @@ These preferences are a choice of the site owner. They do not change the score a
 
 Found when the homepage response or robots.txt has a `Content-Usage` value with `train-ai` or `search` set to `y` or `n` (IETF AIPREF draft). The older `Content-Signal:` line gives only partial credit.
 
-1. Add the preferences to robots.txt. A path before the values is optional:
+1. Add the preferences to robots.txt. A path before the values is optional. With a path, the rule must apply to the scanned page. The rule `/articles train-ai=n` does not count for the homepage:
    ```
    User-agent: *
    Allow: /

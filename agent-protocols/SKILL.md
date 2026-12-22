@@ -32,7 +32,7 @@ The checkpoints of an API or an MCP server (4.5, 4.17, 4.19, 4.20 and 4.22) coun
 2. Go to the fix workflow with the anchor that is equal to the stable id.
 3. Adapt the example to the site. Replace `example.com` with the domain of the site.
 4. Serve each `/.well-known/*` document as `application/json`. Make sure that the WAF and CDN do not block it.
-5. Run the verify command. All verify commands are read-only. Then rescan with `isagentready verify <stable-id> <domain> --rescan`. The server caches a scan for about 1 hour, so a plain `results` call can show the result from before the fix.
+5. Run the verify command. All verify commands are read-only. They test the fix of this file. The scanner also accepts other valid forms, so the result of the scan decides. Then rescan with `isagentready verify <stable-id> <domain> --rescan`. The server caches a scan for about 1 hour, so a plain `results` call can show the result from before the fix.
 
 Publish a document only for a function that the site has. Do not add an agent card, a payment manifest or markup for content that does not exist. Report that checkpoint as not applicable.
 
@@ -105,7 +105,7 @@ Verify: `curl -sf https://example.com/ | grep -oE 'tool(name|description|paramde
 <a id="ia.interactive-surface-coverage"></a>
 ### 4.9 Interactive surface coverage
 
-Applies when the page has WebMCP annotations or tools (4.1 or 4.7). Counts the visible forms, search inputs, action buttons and filter controls. Passes when tool annotations cover 75% or more of them. Less coverage gives partial credit. Hidden, `inert` and `template` content does not count.
+Applies when the page has WebMCP annotations or tools (4.1 or 4.7). Counts the visible forms, search inputs, action buttons and filter controls. Passes when tool annotations cover 75% or more of them. 25% or more gives partial credit. Less than 25% fails. Hidden, `inert` and `template` content does not count.
 
 1. Annotate each search, filter and main action form as in 4.1, until 75% or more has a tool.
 
@@ -139,7 +139,7 @@ Verify: `curl -sf https://example.com/.well-known/agent-card.json | jq -e '.name
 <a id="ia.mcp-discovery"></a>
 ### 4.4 MCP discovery
 
-Passes when the scanner finds an MCP server card in the AI Catalog (4.21), or at `/mcp/server-card`. The scanner does not guess another MCP endpoint, so list a card at a different path in the AI Catalog. A card at an older path, such as `/.well-known/mcp.json` or `/.well-known/mcp/server-card.json`, gives partial credit.
+Passes when the scanner finds an MCP server card in the AI Catalog (4.21), or at `/mcp/server-card`. List a card at another path in the AI Catalog, because the scanner does not guess a path. A card at an older path, such as `/.well-known/mcp.json` or `/.well-known/mcp/server-card.json`, gives partial credit.
 
 1. Publish a server card (SEP-2127), for example at `https://example.com/mcp/server-card`:
    ```json
@@ -182,9 +182,11 @@ Verify: MCP needs a POST request, so no read-only shell check exists. Use the re
 
 Applies when 4.20 verifies the MCP endpoint. Passes when a tool in `tools/list` has `_meta.ui.resourceUri`, or `resources/list` has a `ui://` resource, and the scanner can read that resource as `text/html;profile=mcp-app`. A declared resource that the scanner cannot read gives partial credit.
 
-1. Link the tool to a UI resource:
+1. Link the tool to a UI resource. Each tool needs an `inputSchema` with `"type": "object"`, or 4.20 fails:
    ```json
-   { "name": "show_order", "description": "Show an order", "_meta": { "ui": { "resourceUri": "ui://orders/detail" } } }
+   { "name": "show_order", "description": "Show an order",
+     "inputSchema": { "type": "object", "properties": { "id": { "type": "string" } }, "required": ["id"] },
+     "_meta": { "ui": { "resourceUri": "ui://orders/detail" } } }
    ```
 2. Serve `ui://orders/detail` from `resources/read` with the MIME type `text/html;profile=mcp-app`.
 
@@ -210,7 +212,7 @@ Verify: `curl -sf https://example.com/openapi.json | jq -e '(.openapi | startswi
 
 Applies to a valid OpenAPI JSON. Each operation needs an `operationId`, a summary or description, typed parameters, a 2xx response schema and an error model.
 
-1. Complete each operation:
+1. Complete each operation. This is one member of `paths`:
    ```json
    "/products": { "get": { "operationId": "listProducts", "summary": "List products",
      "parameters": [{ "name": "q", "in": "query", "schema": { "type": "string" } }],
@@ -232,21 +234,22 @@ Verify: `curl -sf https://example.com/openapi.json | jq -r '.paths | to_entries[
 <a id="ia.api-errors"></a>
 ### 4.22 API error responses
 
-Applies when 4.5 finds OpenAPI. The scanner requests a missing path under the API base. Passes with 404 or 410 and a JSON body with `title`, `detail`, `error`, `message`, `code`, `type` or `status`.
+Applies when 4.5 finds OpenAPI. The scanner requests a missing path under the API base. Passes with 404 or 410, a JSON content type and a JSON body with `title`, `detail`, `error`, `message`, `code`, `type` or `status`.
 
-1. Return problem details for unknown API paths:
+1. Return problem details for unknown API paths. Set `Content-Type: application/problem+json`:
    ```json
    { "type": "about:blank", "title": "Not Found", "status": 404, "detail": "No route for /api/unknown" }
    ```
 
-Verify: `curl -s -H 'Accept: application/json' https://example.com/api/isagentready-missing-check`
+Verify: `curl -s -i -H 'Accept: application/json' https://example.com/api/isagentready-missing-check` (expect 404, a JSON content type and the JSON body). The API base is the server URL and the common path prefix in the OpenAPI document. Test a missing path under that base.
 
 <a id="ia.api-rate-limits"></a>
 ### 4.23 API rate-limit headers
 
-Inspects the responses of 4.19 and 4.22. Passes with a valid `RateLimit` or `RateLimit-Policy` header. Only `RateLimit-Limit`, `X-RateLimit-*` or `Retry-After` gives partial credit. A malformed `RateLimit` header does not count.
+Inspects the responses of 4.19 and 4.22. Passes with a valid `RateLimit` or `RateLimit-Policy` header. Only `RateLimit-Limit`, `X-RateLimit-*` or `Retry-After` gives partial credit. A valid header next to a malformed one also gives partial credit. A malformed header alone fails. A 429 without a valid `Retry-After` also fails.
 
 1. Send the standard headers on API responses: `RateLimit-Policy: "default";q=60;w=60` and `RateLimit: "default";r=59;t=60`.
+2. On a 429 response, also send `Retry-After` with a number of seconds, for example `Retry-After: 60`.
 
 Verify: `curl -sfI https://example.com/api | grep -iE '^(ratelimit|ratelimit-policy):'`
 
@@ -378,7 +381,7 @@ Verify: `curl -s -D - -o /dev/null https://example.com/api | grep -iE '^(HTTP/|p
 
 Passes when an operation in `/openapi.json` has a valid `x-payment-info` extension.
 
-1. Add the extension and a 402 response to the paid operation. Give the amount in base units:
+1. Add these two members to the paid operation. Give the amount in base units:
    ```json
    "x-payment-info": { "offers": [{ "amount": "100", "currency": "usd", "description": "Generate a report", "intent": "charge", "method": "stripe" }] },
    "responses": { "402": { "description": "Payment Required" } }
@@ -408,7 +411,7 @@ Verify: `curl -sf https://example.com/.well-known/acp.json | jq -e '(.flows | le
 <a id="ia.ap2"></a>
 ### 4.16 AP2
 
-Passes when the A2A Agent Card from 4.3 declares the AP2 extension in `capabilities.extensions`. The `uri` must be exactly `https://github.com/google-agentic-commerce/ap2/v1`.
+Passes when the A2A Agent Card from 4.3 declares the AP2 extension in `capabilities.extensions`. The `uri` must be `https://github.com/google-agentic-commerce/ap2/v1`.
 
 1. Add to the card: `"capabilities": { "extensions": [{ "uri": "https://github.com/google-agentic-commerce/ap2/v1", "required": false }] }`.
 
