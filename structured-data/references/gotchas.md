@@ -459,7 +459,12 @@ Adding FAQPage but with incomplete or missing Question items.
 }
 ```
 
-**Rule:** Every Question in mainEntity must have an `acceptedAnswer` with `@type: Answer` and a non-empty `text` property. Missing any of these gives partial credit.
+**Rule:** Every Question in mainEntity must have an `acceptedAnswer` with `@type: Answer` and a non-empty `text` property. The check gives partial credit when no Question has all of these.
+
+**Rule:** Give each Question the answer that the page shows for that question, in complete words. These errors fail with `faq_schema_mismatch`:
+
+- Two answers are swapped.
+- The page shows `100 euros.` and the schema has `0 euros.`.
 
 ---
 

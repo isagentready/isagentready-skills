@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "isagentready-skills",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Agent skills for fixing AI agent readiness issues: robots.txt, structured data, semantic HTML, agent protocols, and security headers",
   "owner": {
     "name": "Bart Waardenburg",
@@ -12,7 +12,7 @@
       "name": "isagentready",
       "source": "./",
       "description": "AI agent readiness skills for content discovery, structured data, semantics, agent protocols, and security headers",
-      "version": "1.2.1",
+      "version": "1.2.2",
       "author": {
         "name": "Bart Waardenburg",
         "url": "https://github.com/bartwaardenburg"
