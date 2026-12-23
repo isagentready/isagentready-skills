@@ -167,7 +167,7 @@ Verify: `curl -sf https://example.com/mcp/server-card | jq -e '.name and .versio
 <a id="ia.mcp-live"></a>
 ### 4.20 Live MCP verification
 
-The scanner connects to a same-origin Streamable HTTP endpoint. It sends discovery and list requests, and one request with an unknown method. It never calls a tool. A card without an endpoint fails. The check does not apply when the site has no card and `/mcp` does not answer as an MCP server.
+The scanner reads the endpoint from `transport`, `remotes`, `endpoints` or `mcpServers` in the card. It prefers a Streamable HTTP endpoint on the same origin, and it connects only to such an endpoint. It sends discovery and list requests, and one request with an unknown method. It never calls a tool. A card without an endpoint fails. The check does not apply when the site has no card and `/mcp` does not answer as an MCP server.
 
 1. Serve the MCP endpoint on the same origin as the card, for example `https://example.com/mcp`.
 2. Support `server/discover` (MCP 2026-07-28) or the older `initialize`.
@@ -195,7 +195,7 @@ Verify: MCP needs a POST request, so no read-only shell check exists. Use the re
 <a id="ia.openapi"></a>
 ### 4.5 OpenAPI / API docs
 
-Passes with OpenAPI 3.x at `/openapi.json`, `/openapi.yaml`, `/swagger.json`, `/api-docs` or `/.well-known/openapi`. Swagger 2.x or a document without operations (`"paths": {}`) gives partial credit. HTML (for example Swagger UI) does not count.
+Passes with OpenAPI 3.x at `/openapi.json`, `/openapi.yaml`, `/swagger.json`, `/api-docs` or `/.well-known/openapi`. Without a document there, the scanner reads the same-origin `service-desc` links of the API catalog (4.10), at most three. Swagger 2.x or a document without operations (`"paths": {}`) gives partial credit. HTML (for example Swagger UI) does not count.
 
 1. Serve the spec as JSON. A complete example is in [references/a2a-mcp-guide.md](references/a2a-mcp-guide.md).
    ```json
@@ -234,14 +234,14 @@ Verify: `curl -sf https://example.com/openapi.json | jq -r '.paths | to_entries[
 <a id="ia.api-errors"></a>
 ### 4.22 API error responses
 
-Applies when 4.5 finds OpenAPI. The scanner requests a missing path under the API base. Passes with 404 or 410, a JSON content type and a JSON body with `title`, `detail`, `error`, `message`, `code`, `type` or `status`.
+Applies when 4.5 finds OpenAPI. The scanner requests a missing path under the API base. Without an API path in the document, the scan skips the check. Passes with 404 or 410, a JSON content type and a JSON body with `title`, `detail`, `error`, `message`, `code`, `type` or `status`.
 
 1. Return problem details for unknown API paths. Set `Content-Type: application/problem+json`:
    ```json
    { "type": "about:blank", "title": "Not Found", "status": 404, "detail": "No route for /api/unknown" }
    ```
 
-Verify: `curl -s -i -H 'Accept: application/json' https://example.com/api/isagentready-missing-check` (expect 404, a JSON content type and the JSON body). The API base is the server URL and the common path prefix in the OpenAPI document. Test a missing path under that base.
+Verify: `curl -s -i -H 'Accept: application/json' https://example.com/api/isagentready-missing-check` (expect 404, a JSON content type and the JSON body). The API base is the server URL and the common path prefix in the OpenAPI document. Web files, such as `/llms.txt`, and `/.well-known/` do not count for that prefix on a server at the root. Test a missing path under that base.
 
 <a id="ia.api-rate-limits"></a>
 ### 4.23 API rate-limit headers

@@ -63,7 +63,7 @@ Required: `name`, `url`.
 
 ## Content Types
 
-Checkpoint 2.3 reads only Article, NewsArticle, BlogPosting, Product, LocalBusiness and Service. The other templates help other clients and do not change that checkpoint. Add the `url` of the page to the entity, so the scanner can connect the entity to the page.
+Checkpoint 2.3 reads only Article, NewsArticle, BlogPosting, Product, LocalBusiness, Service and their schema.org subtypes. The other templates help other clients and do not change that checkpoint. Add the `url` of the page to the entity, so the scanner can connect the entity to the page.
 
 ### Article
 

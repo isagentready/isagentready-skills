@@ -151,7 +151,7 @@ Content-Type: application/json
 ```
 Result: pass.
 
-**Fix:** Serve the raw JSON/YAML spec at one of the checked paths (`/openapi.json`, `/swagger.json`, etc.) in addition to any HTML documentation UI.
+**Fix:** Serve the raw JSON/YAML spec at one of the checked paths (`/openapi.json`, `/swagger.json`, etc.), or list it as `service-desc` in the API catalog. You can keep the HTML documentation UI next to it.
 
 ---
 
@@ -263,7 +263,7 @@ info:
 | 4.1 | Page HTML and same-origin scripts |
 | 4.3 | `/.well-known/agent-card.json`, then `/.well-known/agent.json` |
 | 4.4 | Card in the AI Catalog, then `/mcp/server-card`, then the older paths `/.well-known/mcp.json`, `/.well-known/mcp/server-card.json`, `/.well-known/mcp/server-cards.json` |
-| 4.5 | `/openapi.json`, `/openapi.yaml`, `/swagger.json`, `/api-docs`, `/.well-known/openapi` |
+| 4.5 | `/openapi.json`, `/openapi.yaml`, `/swagger.json`, `/api-docs`, `/.well-known/openapi`, then the same-origin `service-desc` links in `/.well-known/api-catalog` |
 | 4.10 | `/.well-known/api-catalog` |
 | 4.11 | `/.well-known/agent-skills/index.json`, `/.well-known/skills/index.json` |
 | 4.14 | `/.well-known/ucp` |

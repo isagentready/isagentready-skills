@@ -109,7 +109,7 @@ Passes when the page has a visible `<main>` with text and a visible heading with
    </body>
    ```
 2. Keep the main heading of the page inside `<main>`, not in `<header>`.
-3. Use one `<main>` for each page. Do not add redundant roles such as `<main role="main">`.
+3. Use one `<main>` for each page. Do not add redundant roles such as `<main role="main">`. An element with `role="main"` also counts as the main region, but prefer `<main>`.
 
 Verify: `curl -sf https://example.com/ | grep -oE '<(header|nav|main|article|section|footer)[^>]*>' | sort | uniq -c`
 
@@ -166,7 +166,7 @@ Verify: no read-only shell check gives a pass or fail. Use the rescan command.
 <a id="ia.form-autocomplete"></a>
 ### 3.10 Form field autocomplete
 
-Applies to fields for personal data, such as a name, an email address, a phone number, an address or a password. Search fields and fields with `autocomplete="off"` do not count. Passes when 80% or more of these fields have a valid purpose, such as `autocomplete="email"`. 40% or more gives partial credit. The value `on` is not a purpose.
+Applies to fields for personal data, such as a name, an email address, a phone number, an address or a password. Search fields, fields with `autocomplete="off"` and hidden fields without a valid purpose do not count. Passes when 80% or more of these fields have a valid purpose, such as `autocomplete="email"`. 40% or more gives partial credit. The value `on` is not a purpose.
 
 1. Add the correct token to each field:
    ```html
@@ -220,7 +220,7 @@ Verify: no read-only shell check gives a pass or fail. Use the rescan command.
 <a id="ia.aria-hidden"></a>
 ### 3.14 aria-hidden misuse
 
-Passes when `aria-hidden="true"` is not on `<body>` and not on a container with links, buttons or inputs. `aria-hidden` on `<body>` fails. The scanner does not count focusable elements inside an `inert` subtree. The `inert` attribute can be on the container or on an ancestor.
+Passes when `aria-hidden="true"` is not on `<body>` and not on a container with links, buttons or inputs that the keyboard can reach. `aria-hidden` on `<body>` fails. The scanner does not count an element that is disabled or has a negative `tabindex`. It also does not count elements in a `hidden` or `inert` container or ancestor.
 
 1. Remove `aria-hidden` from `<body>`.
 2. For a container with focusable elements, remove `aria-hidden` or add `inert` to the container.
@@ -234,7 +234,7 @@ Verify: `curl -sf https://example.com/ | grep -c '<body[^>]*aria-hidden="true"'`
 <a id="ia.widget-state"></a>
 ### 3.15 Dynamic widget state
 
-Applies when the server HTML has widgets or live regions. Passes when each widget exposes its state and updates are announced.
+Applies when the server HTML has widgets or live regions. Passes when each widget exposes its state and updates are announced. Native `<details>`, `<summary>` and `<dialog>` elements do not count as widgets, because the browser exposes their state. A visible `<output>` element counts as a live region.
 
 1. Expose the state on disclosures, tabs, toggles and the current item:
    ```html
