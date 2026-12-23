@@ -329,7 +329,7 @@ Referrer-Policy: strict-origin-when-cross-origin
 - Cross-origin HTTPS to HTTPS: sends only origin (no path/query leakage)
 - HTTPS to HTTP: sends nothing (prevents downgrade leakage)
 
-This is also the default browser behavior in modern browsers, but setting the header explicitly ensures consistency and scores points.
+This is also the default browser behavior in modern browsers, but an explicit header gives each browser the same policy.
 
 ### Why unsafe-url Is Dangerous
 ```

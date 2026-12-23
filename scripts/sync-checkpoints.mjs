@@ -33,6 +33,10 @@ export const SKILL_BY_CATEGORY = Object.freeze({
 });
 
 const INFORMATIONAL_CATEGORY = "training_exposure";
+/** The informational checks with a fix workflow in SKILL.md. The others have only generated data. */
+const INFORMATIONAL_WORKFLOWS = ["ia.content-usage", "ia.ai-training-token"];
+/** Anchors of the catalog that name another checkpoint, without a `replaced_by` link between the two. */
+const ANCHOR_EXCEPTIONS = Object.freeze({ "ia.ai-training-token": "ia.training-crawler-blocking" });
 const SKILLS = [...new Set(Object.values(SKILL_BY_CATEGORY))];
 const STAGES = ["find", "read", "act"];
 const STRENGTHS = ["MUST", "SHOULD", "MAY", null];
@@ -48,25 +52,43 @@ const EXIT = Object.freeze({ pass: 0, fail: 1, error: 2 });
 
 const STABLE_ID = /^ia\.[a-z0-9]+(-[a-z0-9]+)*$/;
 const LEGACY_ID = /^(\d+\.\d+|te\.\d+)$/;
+const NO_LEGACY_ID = "-";
 const AR_ID = /^AR-(FIND|READ|ACT)-\d{2}$/;
 
 const GENERATED_REFERENCE = "checkpoints.md";
 
 const isRetired = (definition) => Boolean(definition.lifecycle?.retired);
 
-/** Returns the rescan command. The catalog files have no rescan field, so the command comes from the stable id when it is missing. */
-export const rescanCommand = (definition) =>
-  definition.verify?.rescan ?? `isagentready verify ${definition.id} {domain} --rescan`;
 const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const namesId = (text, id) => new RegExp(`${escapeRegExp(id)}(?![a-z0-9-])`).test(text);
+
+/**
+ * Returns the rescan command. The command comes from the stable id when the catalog has no rescan
+ * field, or when that field names another checkpoint.
+ */
+export const rescanCommand = (definition) => {
+  const rescan = definition.verify?.rescan;
+  return rescan && namesId(rescan, definition.id) ? rescan : `isagentready verify ${definition.id} {domain} --rescan`;
+};
 const capitalize = (value) => value.charAt(0).toUpperCase() + value.slice(1);
 
-const legacyKey = (legacyId) =>
-  legacyId.startsWith("te.") ? [99, Number(legacyId.slice(3))] : legacyId.split(".").map(Number);
+/** A checkpoint that started in methodology 2027-01 has no numeric legacy id. Its legacy_id is the stable id. */
+const hasLegacyId = (definition) => LEGACY_ID.test(definition.legacy_id ?? "");
+const legacyCell = (definition) => (hasLegacyId(definition) ? definition.legacy_id : NO_LEGACY_ID);
+const headingOf = (definition) => (hasLegacyId(definition) ? `${definition.legacy_id} ${definition.name}` : definition.name);
+const labelOf = (definition) => (hasLegacyId(definition) ? `${definition.legacy_id} (${definition.id})` : definition.id);
 
+const legacyKey = (definition) => {
+  if (!hasLegacyId(definition)) return [1000, 0];
+  const legacyId = definition.legacy_id;
+  return legacyId.startsWith("te.") ? [99, Number(legacyId.slice(3))] : legacyId.split(".").map(Number);
+};
+
+/** Sorts by legacy id. The checkpoints without one come last, by stable id. */
 const byLegacyId = (a, b) => {
-  const [a1, a2] = legacyKey(a.legacy_id);
-  const [b1, b2] = legacyKey(b.legacy_id);
-  return a1 - b1 || a2 - b2;
+  const [a1, a2] = legacyKey(a);
+  const [b1, b2] = legacyKey(b);
+  return a1 - b1 || a2 - b2 || a.id.localeCompare(b.id);
 };
 
 /** Returns the active, scored checkpoints that a skill must list in its SKILL.md. */
@@ -153,19 +175,28 @@ export const isReadOnlyCommand = (command) => {
   });
 };
 
-const definitionErrors = (definition) => {
+/** The anchors that `fix.skill.anchor` can name: the checkpoint, a checkpoint that it replaced, or a known exception. */
+const allowedAnchors = (definition, definitions) => [
+  definition.id,
+  ...definitions.filter((other) => other.lifecycle?.replaced_by === definition.id).map((other) => other.id),
+  ...(definition.id in ANCHOR_EXCEPTIONS ? [ANCHOR_EXCEPTIONS[definition.id]] : []),
+];
+
+const definitionErrors = (definition, definitions) => {
   const label = `${definition.legacy_id ?? "?"} (${definition.id ?? "?"})`;
   const errors = [];
   const add = (message) => errors.push(`${label}: ${message}`);
 
   if (!STABLE_ID.test(definition.id ?? "")) add("id must match ia.<slug>");
-  if (!LEGACY_ID.test(definition.legacy_id ?? "")) add("legacy_id must look like 4.3 or te.1");
+  if (!hasLegacyId(definition) && definition.legacy_id !== definition.id) add("legacy_id must look like 4.3 or te.1, or equal the stable id");
   if (typeof definition.name !== "string" || definition.name.length === 0) add("name is missing");
   if (!(definition.category in SKILL_BY_CATEGORY)) add(`unknown category ${definition.category}`);
   if (!STAGES.includes(definition.stage)) add(`stage must be one of ${STAGES.join(", ")}`);
   if (!STRENGTHS.includes(definition.strength)) add("strength must be MUST, SHOULD, MAY or null");
   if (!EVIDENCE_TYPES.includes(definition.evidence_type)) add(`evidence_type must be one of ${EVIDENCE_TYPES.join(", ")}`);
   if (!AR_MAPPINGS.includes(definition.ar_mapping)) add(`ar_mapping must be one of ${AR_MAPPINGS.join(", ")}`);
+
+  if (!(definition.score_role in SCORE_CELLS)) add(`score_role must be one of ${Object.keys(SCORE_CELLS).join(", ")}`);
 
   const arIds = definition.ar_practice_ids;
   if (!Array.isArray(arIds) || !arIds.every((arId) => AR_ID.test(arId))) add("ar_practice_ids must be AR-<STAGE>-<NN> values");
@@ -175,7 +206,8 @@ const definitionErrors = (definition) => {
   if (!isRetired(definition)) {
     const expectedSkill = SKILL_BY_CATEGORY[definition.category];
     if (definition.fix?.skill?.name !== expectedSkill) add(`fix.skill.name must be ${expectedSkill}`);
-    if (definition.fix?.skill?.anchor !== definition.id) add("fix.skill.anchor must equal the stable id");
+    const anchors = allowedAnchors(definition, definitions);
+    if (!anchors.includes(definition.fix?.skill?.anchor)) add(`fix.skill.anchor must be ${anchors.join(" or ")}`);
     if (definition.category !== INFORMATIONAL_CATEGORY && definition.strength === null) add("an active scored checkpoint needs a strength");
   }
 
@@ -201,23 +233,28 @@ const duplicateErrors = (definitions, field) => {
 };
 
 /** Validates the catalog definitions against the contract fields this repository uses. */
-export const validateDefinitions = (definitions) => [
-  ...definitions.flatMap(definitionErrors),
-  ...duplicateErrors(definitions, "id"),
-  ...duplicateErrors(definitions, "legacy_id"),
-];
+export const validateDefinitions = (definitions) => {
+  return [
+    ...definitions.flatMap((definition) => definitionErrors(definition, definitions)),
+    ...duplicateErrors(definitions, "id"),
+    ...duplicateErrors(definitions, "legacy_id"),
+  ];
+};
 
 const arCell = (definition) => (definition.ar_practice_ids.length > 0 ? definition.ar_practice_ids.join(", ") : "none");
 const strengthCell = (definition) => definition.strength ?? "info";
+const SCORE_CELLS = { core: "yes", bonus: "bonus", informational: "no" };
+/** If a checkpoint changes the score. The points and weights stay in the scoring document. */
+const scoreCell = (definition) => SCORE_CELLS[definition.score_role];
 
 /** Renders the checkpoint table that sits between the markers in each SKILL.md. */
 export const renderTable = (definitions) =>
   [
-    "| Legacy | Stable ID | Name | AR IDs | Strength |",
-    "|---|---|---|---|---|",
+    "| Legacy | Stable ID | Name | AR IDs | Strength | Score |",
+    "|---|---|---|---|---|---|",
     ...[...definitions]
       .sort(byLegacyId)
-      .map((definition) => `| ${definition.legacy_id} | [\`${definition.id}\`](#${definition.id}) | ${definition.name} | ${arCell(definition)} | ${strengthCell(definition)} |`),
+      .map((definition) => `| ${legacyCell(definition)} | [\`${definition.id}\`](#${definition.id}) | ${definition.name} | ${arCell(definition)} | ${strengthCell(definition)} | ${scoreCell(definition)} |`),
   ].join("\n");
 
 const scoringUrl = (version) => `https://isagentready.com/api/v2/methodology/${version}/scoring`;
@@ -256,33 +293,40 @@ const renderAggregate = (aggregate) => {
   return lines;
 };
 
+/** The catalog can give a checkpoint the fix of another checkpoint. That fix does not make this checkpoint pass. */
+const hasOwnFix = (definition) => definition.fix.skill.anchor === definition.id;
+
 const renderDetail = (definition, { linkSkill }) => {
+  const ownFix = hasOwnFix(definition);
   const lines = [
     `<a id="${definition.id}"></a>`,
     "",
-    `### ${definition.legacy_id} ${definition.name}`,
+    `### ${headingOf(definition)}`,
     "",
     `- Stable ID: \`${definition.id}\``,
     `- Stage: ${capitalize(definition.stage)}`,
     `- Strength: ${definition.strength ?? "informational (no strength)"}`,
+    `- Score: ${scoreCell(definition)}`,
     `- AR practices: ${arCell(definition)} (mapping: ${definition.ar_mapping})`,
     `- Evidence type: \`${definition.evidence_type}\``,
-    `- Fix: ${definition.fix.summary}`,
   ];
+  if (ownFix) lines.push(`- Fix: ${definition.fix.summary}`);
   if (linkSkill) lines.push(`- Fix workflow: [SKILL.md](../SKILL.md#${definition.id})`);
   if (definition.evidence_source?.url) lines.push(`- Evidence source: ${link(definition.evidence_source)}`);
   if (definition.applicability?.mode) lines.push(`- Applicability: ${applicabilityText(definition.applicability)}`);
   if (definition.expected) lines.push(`- Pass condition: ${definition.expected}`);
-  if (definition.verify.expect) lines.push(`- Expected result: ${definition.verify.expect}`);
+  if (ownFix && definition.verify.expect) lines.push(`- Expected result: ${definition.verify.expect}`);
   lines.push(`- Rescan: \`${rescanCommand(definition)}\``);
   if (definition.detail_url) lines.push(`- Details: ${definition.detail_url}`);
-  if (definition.why) lines.push("", `Why: ${definition.why}`);
+  if (ownFix && definition.why) lines.push("", `Why: ${definition.why}`);
   if (definition.aggregate) lines.push("", ...renderAggregate(definition.aggregate));
 
   const references = (definition.references ?? []).filter((reference) => reference?.url);
   if (references.length > 0) {
     lines.push("", "References:", "", ...references.map((reference) => `- ${link(reference)}${reference.kind ? ` (${reference.kind})` : ""}`));
   }
+
+  if (!ownFix) return [...lines, "", "The catalog has no fix of its own for this checkpoint. Use the fix workflow and the verify step in SKILL.md.", ""];
 
   const steps = definition.fix.steps ?? [];
   if (steps.length > 0) lines.push("", "Steps:", "", ...renderSteps(steps));
@@ -292,11 +336,11 @@ const renderDetail = (definition, { linkSkill }) => {
 };
 
 const renderSummaryTable = (definitions) => [
-  "| Legacy | Stable ID | Name | Stage | Strength | AR IDs | Evidence |",
-  "|---|---|---|---|---|---|---|",
+  "| Legacy | Stable ID | Name | Stage | Strength | Score | AR IDs | Evidence |",
+  "|---|---|---|---|---|---|---|---|",
   ...definitions.map(
     (definition) =>
-      `| ${definition.legacy_id} | [\`${definition.id}\`](#${definition.id}) | ${definition.name} | ${capitalize(definition.stage)} | ${strengthCell(definition)} | ${arCell(definition)} | ${definition.evidence_type} |`,
+      `| ${legacyCell(definition)} | [\`${definition.id}\`](#${definition.id}) | ${definition.name} | ${capitalize(definition.stage)} | ${strengthCell(definition)} | ${scoreCell(definition)} | ${arCell(definition)} | ${definition.evidence_type} |`,
   ),
 ];
 
@@ -317,6 +361,7 @@ export const renderReference = (skill, definitions, version) => {
     `- Scoring: ${scoringUrl(version)}`,
     "- Replace `{domain}` with the domain of the site. Each verify command is read-only.",
     "- Strength and evidence type are spec values. They do not change the score.",
+    "- Score: `yes` counts in the score, `bonus` shows adoption of an emerging practice and does not change the score, `no` is information.",
     "- Scanner data comes from the latest published benchmark. A snapshot has no scanner data.",
     "",
     "## Checkpoints",
@@ -331,11 +376,11 @@ export const renderReference = (skill, definitions, version) => {
     lines.push(
       "## Informational checks",
       "",
-      "These training exposure checks do not change the score. They show how the site is exposed to AI training and bot verification.",
+      "These training exposure checks do not change the score. They show if the site states a preference about AI training and content use.",
       "",
       ...renderSummaryTable(informational),
       "",
-      ...informational.flatMap((definition) => renderDetail(definition, { linkSkill: false })),
+      ...informational.flatMap((definition) => renderDetail(definition, { linkSkill: INFORMATIONAL_WORKFLOWS.includes(definition.id) })),
     );
   }
   return `${lines.join("\n").trimEnd()}\n`;
@@ -359,7 +404,7 @@ export const updateSkillTable = (markdown, table) => {
 const tableRows = (markdown) =>
   markdown
     .split("\n")
-    .map((line) => line.match(/^\|\s*(\d+\.\d+|te\.\d+)\s*\|([^|]*)\|/))
+    .map((line) => line.match(/^\|\s*(\d+\.\d+|te\.\d+|-)\s*\|([^|]*)\|/))
     .filter(Boolean)
     .map(([, legacyId, stableCell]) => ({ legacyId, stableId: stableCell.match(/ia\.[a-z0-9-]+/)?.[0] ?? null }));
 
@@ -370,17 +415,31 @@ const codeSpans = (markdown) => {
   return [...fenced, ...inline];
 };
 
-const retiredMentions = (markdown, definition) => {
+const anchorTag = (id) => `<a id="${id}"></a>`;
+
+/** Legacy patterns apply only to a checkpoint with a numeric legacy id. */
+const legacyPatterns = (definition) => {
+  if (!hasLegacyId(definition)) return [];
   const legacy = escapeRegExp(definition.legacy_id);
   const id = `(?<![\\w.])${legacy}(?![\\d])`;
-  const patterns = [
+  return [
     new RegExp(`^\\|\\s*${legacy}\\s*\\|`, "m"),
     new RegExp(`^#+\\s.*${id}`, "m"),
     new RegExp(`checkpoints?\\s+${id}`, "i"),
   ];
+};
+
+/** The anchor of a replaced checkpoint can stay next to its replacement, so old links keep their target. */
+const withoutAlias = (markdown, { id, lifecycle }) =>
+  lifecycle.replaced_by
+    ? markdown.replace(/(?:^<a id="[^"]+"><\/a>\n)+/gm, (group) =>
+        group.includes(anchorTag(lifecycle.replaced_by)) ? group.replace(anchorTag(id), "") : group)
+    : markdown;
+
+const retiredMentions = (markdown, definition) => {
   const errors = [];
-  if (patterns.some((pattern) => pattern.test(markdown))) errors.push(`lists retired checkpoint ${definition.legacy_id} (${definition.id})`);
-  if (new RegExp(`${escapeRegExp(definition.id)}(?![a-z0-9-])`).test(markdown)) errors.push(`mentions retired stable id ${definition.id}`);
+  if (legacyPatterns(definition).some((pattern) => pattern.test(markdown))) errors.push(`lists retired checkpoint ${labelOf(definition)}`);
+  if (namesId(withoutAlias(markdown, definition), definition.id)) errors.push(`mentions retired stable id ${definition.id}`);
   return errors;
 };
 
@@ -397,15 +456,23 @@ export const checkSkill = ({ skill, markdown, definitions, version }) => {
   else if (table !== renderTable(active)) errors.push("the checkpoint table is out of date (run node scripts/sync-checkpoints.mjs)");
 
   const rows = tableRows(markdown);
-  const listed = new Map(rows.map((row) => [row.legacyId, row.stableId]));
+  const rowOf = (definition) =>
+    rows.find((row) => (hasLegacyId(definition) ? row.legacyId === definition.legacy_id : row.stableId === definition.id));
   for (const definition of active) {
-    if (!listed.has(definition.legacy_id)) errors.push(`misses active checkpoint ${definition.legacy_id} (${definition.id})`);
-    else if (listed.get(definition.legacy_id) !== definition.id) errors.push(`row ${definition.legacy_id} must use stable id ${definition.id}`);
-    if (!markdown.includes(`<a id="${definition.id}"></a>`)) errors.push(`misses the anchor <a id="${definition.id}"></a>`);
+    const row = rowOf(definition);
+    if (row === undefined) errors.push(`misses active checkpoint ${labelOf(definition)}`);
+    else if (row.stableId !== definition.id) errors.push(`row ${row.legacyId} must use stable id ${definition.id}`);
+    for (const anchor of new Set([definition.id, definition.fix.skill.anchor])) {
+      if (!markdown.includes(anchorTag(anchor))) errors.push(`misses the anchor ${anchorTag(anchor)}`);
+    }
   }
-  const known = new Set(definitions.map((definition) => definition.legacy_id));
+  for (const { id } of informationalForSkill(skill, definitions)) {
+    if (INFORMATIONAL_WORKFLOWS.includes(id) && !markdown.includes(anchorTag(id))) errors.push(`misses the anchor ${anchorTag(id)}`);
+  }
+  const known = new Set(definitions.flatMap((definition) => [definition.id, legacyCell(definition)]));
   for (const row of rows) {
-    if (!known.has(row.legacyId)) errors.push(`lists unknown checkpoint ${row.legacyId}`);
+    const id = row.legacyId === NO_LEGACY_ID ? row.stableId : row.legacyId;
+    if (id !== null && !known.has(id)) errors.push(`lists unknown checkpoint ${id}`);
   }
 
   for (const definition of definitions.filter(isRetired)) errors.push(...retiredMentions(markdown, definition));

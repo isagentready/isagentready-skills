@@ -319,12 +319,14 @@ $ curl -sI -A "Mozilla/5.0 (compatible; GPTBot/1.0)" https://example.com/
 HTTP/2 403
 ```
 
-**CORRECT: Allowlist AI crawlers in WAF rules:**
+**CORRECT: Permit verified AI bots, not a user agent text:**
 ```
-# Cloudflare: Security -> WAF -> Custom Rules
-# Create rule: IF User-Agent contains "GPTBot" THEN Skip
-# Create rule: IF User-Agent contains "ClaudeBot" THEN Skip
+# Cloudflare: Security -> WAF -> Custom rules
+# Expression: cf.verified_bot_category in {"AI Crawler" "AI Assistant" "AI Search"}
+# Action: Skip, only for the rule that sends the challenge
 ```
+
+Any client can send the text `GPTBot` in its user agent. A rule that reads only that text lets each client pass. Keep the rate limits and the other WAF rules.
 
 **Verify after fixing:**
 ```bash
@@ -358,14 +360,14 @@ Blocks the entire site for GPTBot.
 
 ## 13. Last-Modified Header Without JSON-LD Dates
 
-Relying solely on the `Last-Modified` HTTP header for freshness gives partial credit only. AI systems prefer structured date data.
+The scanner does not read the `Last-Modified` HTTP header for freshness. An editorial page with only this header fails checkpoint 1.6.
 
 **WRONG: Only server header:**
 ```
 HTTP/2 200
 Last-Modified: Fri, 01 Mar 2024 14:30:00 GMT
 ```
-This scores partial credit because AI systems cannot always access HTTP headers when processing cached content.
+This fails, because an AI system that reads the stored page does not have the HTTP headers.
 
 **CORRECT: JSON-LD dates (full credit):**
 ```html

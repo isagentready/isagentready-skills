@@ -12,18 +12,18 @@ A short `max-age` means browsers only remember the HSTS policy briefly, leaving 
 ```
 Strict-Transport-Security: max-age=86400
 ```
-This is only 1 day. Score: **10/20** (partial credit).
+This is only 1 day. Result: partial credit.
 
 ```
 Strict-Transport-Security: max-age=604800
 ```
-This is only 1 week. Score: **10/20** (partial credit).
+This is only 1 week. Result: partial credit.
 
 ### CORRECT
 ```
 Strict-Transport-Security: max-age=31536000; includeSubDomains
 ```
-This is 1 year (31,536,000 seconds) with `includeSubDomains`. Score: **20/20**.
+This is 1 year (31,536,000 seconds) with `includeSubDomains`. Passes.
 
 ### Quick Reference
 | Value     | Duration | Enough? |
@@ -50,7 +50,7 @@ Result: partial credit, not full credit.
 ```
 Strict-Transport-Security: max-age=31536000; includeSubDomains
 ```
-Score: **20/20**.
+Passes.
 
 ### Why It Matters
 An attacker who controls a subdomain (or a compromised subdomain) could be used as a stepping stone for cookie theft if that subdomain serves over HTTP.
@@ -65,23 +65,23 @@ A CSP that only contains `upgrade-insecure-requests` or `block-all-mixed-content
 ```
 Content-Security-Policy: upgrade-insecure-requests
 ```
-Score: **5/15**: trivial directive only.
+Partial credit: trivial directive only.
 
 ```
 Content-Security-Policy: block-all-mixed-content
 ```
-Score: **5/15**: trivial directive only.
+Partial credit: trivial directive only.
 
 ```
 Content-Security-Policy: upgrade-insecure-requests; block-all-mixed-content
 ```
-Score: **5/15**: still only trivial directives.
+Partial credit: still only trivial directives.
 
 ### CORRECT
 ```
 Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'
 ```
-Score: **15/15**: meaningful directives that actually restrict script sources.
+Passes: meaningful directives that actually restrict script sources.
 
 ### What Makes CSP "Meaningful"
 The scanner checks for directives that restrict resource loading:
@@ -92,7 +92,7 @@ The scanner checks for directives that restrict resource loading:
 - `upgrade-insecure-requests`: no, this is trivial
 - `block-all-mixed-content`: no, this is trivial
 
-At least one non-trivial directive is required for full points.
+At least one non-trivial directive is required to pass.
 
 ---
 
@@ -104,7 +104,7 @@ At least one non-trivial directive is required for full points.
 ```
 X-Frame-Options: ALLOW-FROM https://trusted.example.com
 ```
-This is ignored by Chrome and Firefox. Your site is effectively unprotected. Score: **0/5**.
+This is ignored by Chrome and Firefox. Your site is effectively unprotected. Fails.
 
 ### CORRECT: Option A: X-Frame-Options
 ```
@@ -139,7 +139,7 @@ Using `Access-Control-Allow-Origin: *` is fine for public content but risky on e
 # On an API endpoint that reads cookies/tokens:
 Access-Control-Allow-Origin: *
 ```
-Score: **7/10**: works but suboptimal.
+Each site can read the responses that need no cookies. Use a list of origins.
 
 Even worse:
 ```
@@ -151,17 +151,20 @@ The CORS spec forbids wildcard origin with credentials. Browsers block the respo
 
 ### CORRECT: For public APIs
 ```
-# No Access-Control-Allow-Origin header at all
-# (browsers enforce Same-Origin Policy by default)
+# On the preflight and on the GET of an API without cookies:
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Methods: GET
+Access-Control-Allow-Headers: Content-Type, Accept
 ```
-Score: **10/10**.
+An API without these headers fails 5.7, because the preflight does not permit the request.
 
 ### CORRECT: For APIs that need cross-origin access
 ```
 Access-Control-Allow-Origin: https://app.example.com
 Access-Control-Allow-Credentials: true
+Vary: Origin
 ```
-Score: **10/10**: specific origin with credentials.
+This is safe for that origin. Check 5.7 passes only when the list also has `https://isagentready.com`. Do not add an origin only for the score.
 
 ### CORRECT: Dynamic origin matching
 ```nginx
@@ -173,6 +176,7 @@ map $http_origin $cors_origin {
 }
 
 add_header Access-Control-Allow-Origin $cors_origin always;
+add_header Vary Origin always;
 ```
 
 ### Common Mistake: Reflecting Any Origin
@@ -192,7 +196,7 @@ This reflects any origin including malicious ones. Always validate against an al
 ```
 Referrer-Policy: unsafe-url
 ```
-Score: **0/10**: explicitly flagged as unsafe.
+Fails: explicitly flagged as unsafe.
 
 This leaks sensitive data:
 ```
@@ -205,7 +209,7 @@ This leaks sensitive data:
 ```
 Referrer-Policy: strict-origin-when-cross-origin
 ```
-Score: **10/10**.
+Passes.
 
 Same scenario:
 ```
@@ -217,7 +221,7 @@ Same scenario:
 ```
 
 ### All Safe Values
-Any of these score 10/10:
+Each of these passes:
 - `no-referrer`: sends nothing ever
 - `no-referrer-when-downgrade`: full URL for HTTPS→HTTPS, nothing for HTTPS→HTTP
 - `origin`: always sends origin only

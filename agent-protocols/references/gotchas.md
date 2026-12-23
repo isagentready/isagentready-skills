@@ -108,7 +108,7 @@ The scanner differentiates between OpenAPI versions.
 {
   "swagger": "2.0",
   "info": {"title": "My API", "version": "1.0.0"},
-  "paths": {}
+  "paths": {"/status": {"get": {"operationId": "getStatus", "responses": {"200": {"description": "OK"}}}}}
 }
 ```
 
@@ -117,11 +117,11 @@ The scanner differentiates between OpenAPI versions.
 {
   "openapi": "3.1.0",
   "info": {"title": "My API", "version": "1.0.0"},
-  "paths": {}
+  "paths": {"/status": {"get": {"operationId": "getStatus", "responses": {"200": {"description": "OK"}}}}}
 }
 ```
 
-Upgrade from Swagger 2.x to OpenAPI 3.x for full credit.
+Upgrade from Swagger 2.x to OpenAPI 3.x for full credit. A document with `"paths": {}` also gets partial credit, because an agent cannot call an operation.
 
 ---
 
@@ -155,48 +155,39 @@ Result: pass.
 
 ---
 
-## 7. Empty JSON objects fail for MCP discovery and agents.json
+## 7. An MCP server card at an old path gets partial credit
 
-The scanner requires non-empty JSON. An empty object or array scores 0.
+The scanner expects the card in the AI Catalog, or at the MCP endpoint followed by `/server-card`. An empty `{}` fails.
 
-**WRONG: empty object at /.well-known/mcp.json:**
-```json
-{}
+**WRONG: only an older path**
 ```
-Result: fail. Must have at least one key-value pair.
-
-**WRONG: empty array at /.well-known/agents.json:**
-```json
-[]
+/.well-known/mcp.json
+/.well-known/mcp/server-card.json
 ```
-Result: fail. Scanner expects a JSON object (map), not an array.
 
-**CORRECT: non-empty object:**
-```json
-{
-  "mcpServers": {
-    "main": {"url": "https://example.com/mcp"}
-  }
-}
+**CORRECT: next to the endpoint, and in the AI Catalog**
 ```
-Result: pass.
+https://example.com/mcp               (MCP endpoint)
+https://example.com/mcp/server-card   (server card)
+```
 
 ---
 
-## 8. agents.json checked at two paths
+## 8. An AI Catalog without both links gets partial credit
 
-The scanner checks `/.well-known/agents.json` first, then `/agents.json`.
+The scanner wants the same catalog in the homepage head and in the HTTP `Link` header.
 
-**WRONG: wrong path:**
+**WRONG: only the file**
 ```
-/.well-known/agent-list.json         ← not checked
-/api/agents.json                     ← not checked
+/.well-known/ai-catalog.json
 ```
 
-**CORRECT: either of these:**
+**CORRECT: the file and both links**
+```html
+<link rel="ai-catalog" href="/.well-known/ai-catalog.json">
 ```
-/.well-known/agents.json             ← checked first
-/agents.json                         ← checked second
+```
+Link: </.well-known/ai-catalog.json>; rel="ai-catalog"
 ```
 
 ---
@@ -271,9 +262,8 @@ info:
 |---|---|
 | 4.1 | Page HTML and same-origin scripts |
 | 4.3 | `/.well-known/agent-card.json`, then `/.well-known/agent.json` |
-| 4.4 | `/.well-known/mcp.json`, `/.well-known/mcp/server-card.json`, `/.well-known/mcp/server-cards.json` |
+| 4.4 | Card in the AI Catalog, then `/mcp/server-card`, then the older paths `/.well-known/mcp.json`, `/.well-known/mcp/server-card.json`, `/.well-known/mcp/server-cards.json` |
 | 4.5 | `/openapi.json`, `/openapi.yaml`, `/swagger.json`, `/api-docs`, `/.well-known/openapi` |
-| 4.6 | `/.well-known/agents.json`, `/agents.json` |
 | 4.10 | `/.well-known/api-catalog` |
 | 4.11 | `/.well-known/agent-skills/index.json`, `/.well-known/skills/index.json` |
 | 4.14 | `/.well-known/ucp` |

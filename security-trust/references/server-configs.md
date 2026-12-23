@@ -130,7 +130,7 @@ example.com {
 }
 ```
 
-**Note:** Caddy automatically provisions and renews TLS certificates. HSTS is also enabled by default, but setting it explicitly with the full directive ensures maximum points.
+**Note:** Caddy automatically provisions and renews TLS certificates. HSTS is also enabled by default, but an explicit header with the full directive makes sure that checkpoint 5.3 passes.
 
 ---
 
