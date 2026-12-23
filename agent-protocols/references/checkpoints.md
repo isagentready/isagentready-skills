@@ -204,11 +204,11 @@ curl -sf https://{domain}/mcp/server-card | jq -e 'all(.name, .version; type == 
 - Score: yes
 - AR practices: AR-ACT-02 (mapping: full)
 - Evidence type: `measured_study`
-- Fix: Publish an OpenAPI 3.x document at /openapi.json and link it.
+- Fix: Publish an OpenAPI 3.x document with your operations at /openapi.json and link it.
 - Fix workflow: [SKILL.md](../SKILL.md#ia.openapi)
 - Evidence source: [agentready.org AR-ACT-02](https://www.agentready.org/#act)
 - Applicability: detected_surface (api)
-- Pass condition: OpenAPI 3.x document at a well-known location
+- Pass condition: OpenAPI 3.x document with one or more operations at a well-known location
 - Expected result: exit code 0
 - Rescan: `isagentready results {domain} --checkpoint ia.openapi`
 - Details: https://isagentready.com/en/methodology/checkpoints/ia.openapi
@@ -222,13 +222,21 @@ References:
 
 Steps:
 
-1. Generate an OpenAPI 3.1 document from the API code.
+1. Generate an OpenAPI 3.1 document from the API code. Describe each operation. A document without operations gives partial credit.
 
    ```json
    {
      "openapi": "3.1.0",
      "info": {"title": "Example API", "version": "1.0.0"},
-     "paths": {"/api/search": {"get": {"operationId": "search", "summary": "Search items"}}}
+     "paths": {
+       "/api/search": {
+         "get": {
+           "operationId": "search",
+           "summary": "Search items",
+           "responses": {"200": {"description": "The items"}}
+         }
+       }
+     }
    }
    ```
 2. Serve it at /openapi.json or /.well-known/openapi with HTTP 200.
@@ -237,7 +245,7 @@ Steps:
 Verify:
 
 ```bash
-curl -sf https://{domain}/openapi.json | jq -e '.openapi | startswith("3.")'
+curl -sf https://{domain}/openapi.json | jq -e '. as $d | (.openapi | startswith("3.")) and any(.paths[] | objects | (if has("$ref") then (."$ref" | ltrimstr("#/") | split("/")) as $p | $d | getpath($p) else . end) | objects | to_entries[]; (.key | test("^(get|put|post|delete|options|head|patch|trace)$")) and (.value | type == "object"))'
 ```
 
 <a id="ia.webmcp-form-quality"></a>
@@ -1104,11 +1112,11 @@ curl -sf https://{domain}/llms.txt
 - Score: bonus
 - AR practices: AR-ACT-10 (mapping: full)
 - Evidence type: `recommendation`
-- Fix: Give agents an MCP server or a CLI for the tasks on your site.
+- Fix: Give agents an MCP server with a tool for the main task of your site.
 - Fix workflow: [SKILL.md](../SKILL.md#ia.agent-task-access)
 - Evidence source: [agentready.org AR-ACT-10](https://www.agentready.org/#act)
 - Applicability: always (website)
-- Pass condition: A verified MCP server (4.20) or a CLI (4.28) on a site with an API, MCP, commerce or auth surface
+- Pass condition: A verified MCP server (4.20) that lists a tool with an action, on a site with an API, MCP, commerce or auth surface
 - Rescan: `isagentready results {domain} --checkpoint ia.agent-task-access`
 - Details: https://isagentready.com/en/methodology/checkpoints/ia.agent-task-access
 
@@ -1120,8 +1128,22 @@ References:
 
 Steps:
 
-1. Serve a public MCP server that answers initialize and tools/list, or the stateless server/discover.
-2. Or publish a CLI and show its install command in your docs.
+1. Serve a public MCP server that answers tools/list and server/discover, or the older initialize.
+2. List a tool that does the task. Set readOnlyHint to true only for a tool that changes nothing. A server with only read-only tools gives partial credit.
+
+   ```json
+   {
+     "name": "create_order",
+     "description": "Create an order for a product",
+     "inputSchema": {
+       "type": "object",
+       "properties": {"product_id": {"type": "string"}},
+       "required": ["product_id"]
+     },
+     "annotations": {"readOnlyHint": false}
+   }
+   ```
+3. Show the install command of your CLI in the docs, when you have one. A CLI without a verified MCP server gives partial credit.
 
 Verify:
 

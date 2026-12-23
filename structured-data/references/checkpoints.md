@@ -277,11 +277,14 @@ curl -s -o /dev/null -w '%{http_code}\n' https://{domain}/contact
 - Score: yes
 - AR practices: AR-READ-08 (mapping: full)
 - Evidence type: `recommendation`
+- Fix: Add Organization and WebSite JSON-LD with name and url to the home page.
 - Fix workflow: [SKILL.md](../SKILL.md#ia.site-identity-schema)
 - Evidence source: [agentready.org AR-READ-08](https://www.agentready.org/#read)
 - Applicability: always (website)
-- Rescan: `isagentready verify ia.site-identity-schema {domain} --rescan`
+- Rescan: `isagentready results {domain} --checkpoint ia.site-identity-schema`
 - Details: https://isagentready.com/en/methodology/checkpoints/ia.site-identity-schema
+
+Why: Organization and WebSite schemas establish the brand identity in the knowledge graph. AI systems use them to attribute content and to build entity relations.
 
 References:
 
@@ -289,4 +292,22 @@ References:
 - [Schema.org WebSite](https://schema.org/WebSite) (spec)
 - [Google Structured Data Guide](https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data) (guide)
 
-The catalog has no fix of its own for this checkpoint. Use the fix workflow and the verify step in SKILL.md.
+Steps:
+
+1. Add an Organization entity with name, url, logo and sameAs.
+
+   ```json
+   {
+     "@context": "https://schema.org",
+     "@type": "Organization",
+     "@id": "https://example.com/#organization",
+     "name": "Example",
+     "url": "https://example.com",
+     "logo": "https://example.com/logo.png"
+   }
+   ```
+2. Add a WebSite entity with name and url that refers to the Organization as publisher.
+
+Verify:
+
+No read-only shell check exists. Use the rescan command.

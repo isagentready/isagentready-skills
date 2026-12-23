@@ -363,12 +363,12 @@ curl -s -o /dev/null -w '%{content_type}\n' -H 'Accept: text/markdown' https://{
 - Score: yes
 - AR practices: AR-FIND-01 (mapping: full)
 - Evidence type: `scanner_data`
-- Fix: Return HTTP 200 to legitimate bots and do not block them in the WAF or CDN.
+- Fix: Let the scanner and legitimate bots read your public pages without a block or a challenge.
 - Fix workflow: [SKILL.md](../SKILL.md#ia.bot-accessibility)
 - Evidence source: [agentready.org AR-FIND-01](https://www.agentready.org/#reachable)
 - Applicability: always (website)
-- Pass condition: HTTP 2xx for the home page
-- Expected result: 200
+- Pass condition: HTTP 2xx with the content of the home page, not a bot challenge
+- Expected result: Status 200 without a cf-mitigated header. For a redirect, test the final address. curl does not have the JA4 fingerprint of the scanner, so only a new scan shows the effect of a rule for the scanner
 - Rescan: `isagentready results {domain} --checkpoint ia.bot-accessibility`
 - Details: https://isagentready.com/en/methodology/checkpoints/ia.bot-accessibility
 
@@ -381,22 +381,18 @@ References:
 
 Steps:
 
-1. Request the home page with a bot user agent and record the HTTP status.
-2. When the status is 401 or 403, add a WAF or CDN rule that allows known AI user agents.
+1. Request the home page with the user agent of the scanner. Record the HTTP status and look at the page. A rule that allows only GPTBot does not admit the scanner.
 
-   ```nginx
-   map $http_user_agent $is_ai_bot {
-     default       0;
-     "~*GPTBot"    1;
-     "~*ClaudeBot" 1;
-   }
+   ```text
+   User-Agent: Mozilla/5.0 (compatible; IsAgentReady/1.0; +https://isagentready.com)
    ```
-3. Keep rate limits, but do not answer verified AI crawlers with a challenge page.
+2. When the answer is a 401, a 403 or a challenge, let verified AI bots and the scanner read the public pages. Match the scanner on its user agent and its JA4 fingerprint together. Both are on https://isagentready.com/en/scanner-identity.
+3. Change only the rule that blocks or challenges these bots. Keep the rate limits and the other WAF rules.
 
 Verify:
 
 ```bash
-curl -s -o /dev/null -w '%{http_code}\n' -A 'GPTBot/1.0' https://{domain}/
+curl -s -o /dev/null -D - -A 'Mozilla/5.0 (compatible; IsAgentReady/1.0; +https://isagentready.com)' https://{domain}/
 ```
 
 <a id="ia.link-headers"></a>
@@ -752,14 +748,32 @@ curl -sf https://{domain}/robots.txt
 - Score: no
 - AR practices: AR-FIND-01 (mapping: partial)
 - Evidence type: `scanner_data`
+- Fix: Add a robots.txt group for __usage_ai-training that matches your policy.
 - Fix workflow: [SKILL.md](../SKILL.md#ia.ai-training-token)
 - Evidence source: [agentready.org AR-FIND-01](https://www.agentready.org/#reachable)
 - Applicability: always (website)
-- Rescan: `isagentready verify ia.ai-training-token {domain} --rescan`
+- Expected result: a User-agent line with __usage_ai-training
+- Rescan: `isagentready results {domain} --checkpoint ia.ai-training-token`
 - Details: https://isagentready.com/en/methodology/checkpoints/ia.ai-training-token
+
+Why: The user agent __usage_ai-training states one AI training rule for all crawlers that support it. This check reports if robots.txt has a group for this token. It is policy information and does not change the score.
 
 References:
 
 - [RFC 9309 - Robots Exclusion Protocol](https://www.rfc-editor.org/rfc/rfc9309) (spec)
 
-The catalog has no fix of its own for this checkpoint. Use the fix workflow and the verify step in SKILL.md.
+Steps:
+
+1. Add a group for the user agent __usage_ai-training. Use Disallow to refuse AI training, or Allow to permit it.
+
+   ```text
+   User-agent: __usage_ai-training
+   Disallow: /
+   ```
+2. Keep the groups for the training crawlers. The token has an effect only for a crawler that supports it.
+
+Verify:
+
+```bash
+curl -sf https://{domain}/robots.txt | grep -iE '^[[:space:]]*user-agent[[:space:]]*:[[:space:]]*__usage_ai-training[[:space:]]*(#.*)?$'
+```

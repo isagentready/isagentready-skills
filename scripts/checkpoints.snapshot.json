@@ -722,32 +722,32 @@
       "id": "ia.bot-accessibility",
       "name": "HTTP bot accessibility",
       "verify": {
-        "command": "curl -s -o /dev/null -w '%{http_code}\\n' -A 'GPTBot/1.0' https://{domain}/",
+        "command": "curl -s -o /dev/null -D - -A 'Mozilla/5.0 (compatible; IsAgentReady/1.0; +https://isagentready.com)' https://{domain}/",
         "rescan": "isagentready results {domain} --checkpoint ia.bot-accessibility",
-        "expect": "200"
+        "expect": "Status 200 without a cf-mitigated header. For a redirect, test the final address. curl does not have the JA4 fingerprint of the scanner, so only a new scan shows the effect of a rule for the scanner"
       },
       "fix": {
         "steps": [
           {
-            "action": "Request the home page with a bot user agent and record the HTTP status.",
+            "action": "Request the home page with the user agent of the scanner. Record the HTTP status and look at the page. A rule that allows only GPTBot does not admit the scanner.",
             "order": 1,
+            "language": "text",
+            "code_example": "User-Agent: Mozilla/5.0 (compatible; IsAgentReady/1.0; +https://isagentready.com)"
+          },
+          {
+            "action": "When the answer is a 401, a 403 or a challenge, let verified AI bots and the scanner read the public pages. Match the scanner on its user agent and its JA4 fingerprint together. Both are on https://isagentready.com/en/scanner-identity.",
+            "order": 2,
             "language": null,
             "code_example": null
           },
           {
-            "action": "When the status is 401 or 403, add a WAF or CDN rule that allows known AI user agents.",
-            "order": 2,
-            "language": "nginx",
-            "code_example": "map $http_user_agent $is_ai_bot {\n  default       0;\n  \"~*GPTBot\"    1;\n  \"~*ClaudeBot\" 1;\n}"
-          },
-          {
-            "action": "Keep rate limits, but do not answer verified AI crawlers with a challenge page.",
+            "action": "Change only the rule that blocks or challenges these bots. Keep the rate limits and the other WAF rules.",
             "order": 3,
             "language": null,
             "code_example": null
           }
         ],
-        "summary": "Return HTTP 200 to legitimate bots and do not block them in the WAF or CDN.",
+        "summary": "Let the scanner and legitimate bots read your public pages without a block or a challenge.",
         "skill": {
           "name": "ai-content-discovery",
           "anchor": "ia.bot-accessibility"
@@ -767,7 +767,7 @@
           "url": "https://developers.google.com/search/docs/crawling-indexing/overview-google-crawlers"
         }
       ],
-      "expected": "HTTP 2xx for the home page",
+      "expected": "HTTP 2xx with the content of the home page, not a bot challenge",
       "stage": "find",
       "lifecycle": {
         "introduced": "2026-08-24",
@@ -797,13 +797,13 @@
         "nl": {
           "name": "HTTP-toegankelijkheid voor bots",
           "steps": [
-            "Vraag de homepage op met een bot-user-agent en noteer de HTTP-status.",
-            "Voeg bij status 401 of 403 een WAF- of CDN-regel toe die bekende AI-user-agents toestaat.",
-            "Houd rate limits, maar geef geverifieerde AI-crawlers geen challengepagina."
+            "Vraag de homepage op met de user-agent van de scanner. Noteer de HTTP-status en bekijk de pagina. Een regel die alleen GPTBot toestaat, laat de scanner niet toe.",
+            "Laat bij een 401, een 403 of een challenge geverifieerde AI-bots en de scanner de publieke pagina's lezen. Herken de scanner aan de user-agent en de JA4-fingerprint samen. Beide staan op https://isagentready.com/nl/scanner-identity.",
+            "Wijzig alleen de regel die deze bots blokkeert of een challenge geeft. Houd de rate limits en de andere WAF-regels."
           ],
           "why": "HTTP-probes met agent-user-agent-strings tonen hoe de bemonsterde pagina reageert vanaf de scanner. Ze bewijzen geen toegang vanaf provider-IP-adressen of succesvolle opvraging van het verwachte antwoord.",
-          "fix_summary": "Geef legitieme bots HTTP 200 en blokkeer ze niet in de WAF of het CDN.",
-          "verify_expect": "200"
+          "fix_summary": "Laat de scanner en legitieme bots je publieke pagina's lezen, zonder blokkade of challenge.",
+          "verify_expect": "Status 200 zonder cf-mitigated-header. Test bij een redirect het uiteindelijke adres. curl heeft niet de JA4-fingerprint van de scanner, dus alleen een nieuwe scan toont het effect van een regel voor de scanner"
         }
       },
       "ar_practice_ids": [
@@ -3661,7 +3661,9 @@
       "stage": "act",
       "lifecycle": {
         "introduced": "2026-08-24",
-        "revised": [],
+        "revised": [
+          "2027-01"
+        ],
         "retired": null,
         "replaced_by": null
       },
@@ -3851,7 +3853,9 @@
       "stage": "act",
       "lifecycle": {
         "introduced": "2026-08-24",
-        "revised": [],
+        "revised": [
+          "2027-01"
+        ],
         "retired": null,
         "replaced_by": null
       },
@@ -3905,17 +3909,17 @@
       "id": "ia.openapi",
       "name": "OpenAPI / API docs",
       "verify": {
-        "command": "curl -sf https://{domain}/openapi.json | jq -e '.openapi | startswith(\"3.\")'",
+        "command": "curl -sf https://{domain}/openapi.json | jq -e '. as $d | (.openapi | startswith(\"3.\")) and any(.paths[] | objects | (if has(\"$ref\") then (.\"$ref\" | ltrimstr(\"#/\") | split(\"/\")) as $p | $d | getpath($p) else . end) | objects | to_entries[]; (.key | test(\"^(get|put|post|delete|options|head|patch|trace)$\")) and (.value | type == \"object\"))'",
         "rescan": "isagentready results {domain} --checkpoint ia.openapi",
         "expect": "exit code 0"
       },
       "fix": {
         "steps": [
           {
-            "action": "Generate an OpenAPI 3.1 document from the API code.",
+            "action": "Generate an OpenAPI 3.1 document from the API code. Describe each operation. A document without operations gives partial credit.",
             "order": 1,
             "language": "json",
-            "code_example": "{\n  \"openapi\": \"3.1.0\",\n  \"info\": {\"title\": \"Example API\", \"version\": \"1.0.0\"},\n  \"paths\": {\"/api/search\": {\"get\": {\"operationId\": \"search\", \"summary\": \"Search items\"}}}\n}"
+            "code_example": "{\n  \"openapi\": \"3.1.0\",\n  \"info\": {\"title\": \"Example API\", \"version\": \"1.0.0\"},\n  \"paths\": {\n    \"/api/search\": {\n      \"get\": {\n        \"operationId\": \"search\",\n        \"summary\": \"Search items\",\n        \"responses\": {\"200\": {\"description\": \"The items\"}}\n      }\n    }\n  }\n}"
           },
           {
             "action": "Serve it at /openapi.json or /.well-known/openapi with HTTP 200.",
@@ -3930,7 +3934,7 @@
             "code_example": null
           }
         ],
-        "summary": "Publish an OpenAPI 3.x document at /openapi.json and link it.",
+        "summary": "Publish an OpenAPI 3.x document with your operations at /openapi.json and link it.",
         "skill": {
           "name": "agent-protocols",
           "anchor": "ia.openapi"
@@ -3950,7 +3954,7 @@
           "url": "https://editor.swagger.io/"
         }
       ],
-      "expected": "OpenAPI 3.x document at a well-known location",
+      "expected": "OpenAPI 3.x document with one or more operations at a well-known location",
       "stage": "act",
       "lifecycle": {
         "introduced": "2026-08-24",
@@ -3980,12 +3984,12 @@
         "nl": {
           "name": "OpenAPI / API-docs",
           "steps": [
-            "Genereer een OpenAPI 3.1-document uit de API-code.",
+            "Genereer een OpenAPI 3.1-document uit de API-code. Beschrijf elke operatie. Een document zonder operaties telt maar gedeeltelijk.",
             "Lever het op /openapi.json of /.well-known/openapi met HTTP 200.",
             "Link het vanuit de API-catalogus en een service-desc-Link-header."
           ],
           "why": "OpenAPI-specificaties laten AI-agents je API begrijpen en aanroepen. AI-codeassistenten en agentframeworks gebruiken OpenAPI om correcte API-calls te maken.",
-          "fix_summary": "Publiceer een OpenAPI 3.x-document op /openapi.json en link het.",
+          "fix_summary": "Publiceer een OpenAPI 3.x-document met je operaties op /openapi.json en link het.",
           "verify_expect": "exitcode 0"
         }
       },
@@ -4865,7 +4869,9 @@
       "stage": "act",
       "lifecycle": {
         "introduced": "2026-08-24",
-        "revised": [],
+        "revised": [
+          "2027-01"
+        ],
         "retired": null,
         "replaced_by": null
       },
@@ -6061,19 +6067,25 @@
       "fix": {
         "steps": [
           {
-            "action": "Serve a public MCP server that answers initialize and tools/list, or the stateless server/discover.",
+            "action": "Serve a public MCP server that answers tools/list and server/discover, or the older initialize.",
             "order": 1,
             "language": null,
             "code_example": null
           },
           {
-            "action": "Or publish a CLI and show its install command in your docs.",
+            "action": "List a tool that does the task. Set readOnlyHint to true only for a tool that changes nothing. A server with only read-only tools gives partial credit.",
             "order": 2,
-            "language": null,
-            "code_example": null
+            "language": "json",
+            "code_example": "{\n  \"name\": \"create_order\",\n  \"description\": \"Create an order for a product\",\n  \"inputSchema\": {\n    \"type\": \"object\",\n    \"properties\": {\"product_id\": {\"type\": \"string\"}},\n    \"required\": [\"product_id\"]\n  },\n  \"annotations\": {\"readOnlyHint\": false}\n}"
+          },
+          {
+            "order": 3,
+            "action": "Show the install command of your CLI in the docs, when you have one. A CLI without a verified MCP server gives partial credit.",
+            "code_example": null,
+            "language": null
           }
         ],
-        "summary": "Give agents an MCP server or a CLI for the tasks on your site.",
+        "summary": "Give agents an MCP server with a tool for the main task of your site.",
         "skill": {
           "name": "agent-protocols",
           "anchor": "ia.agent-task-access"
@@ -6088,7 +6100,7 @@
           "url": "https://www.agentready.org/#act"
         }
       ],
-      "expected": "A verified MCP server (4.20) or a CLI (4.28) on a site with an API, MCP, commerce or auth surface",
+      "expected": "A verified MCP server (4.20) that lists a tool with an action, on a site with an API, MCP, commerce or auth surface",
       "stage": "act",
       "lifecycle": {
         "introduced": "2026-10-22",
@@ -6119,11 +6131,12 @@
         "nl": {
           "name": "Taaktoegang voor agents",
           "steps": [
-            "Lever een publieke MCP-server die antwoordt op initialize en tools/list, of op de stateless server/discover.",
-            "Of publiceer een CLI en toon het installatiecommando in je docs."
+            "Lever een publieke MCP-server die antwoordt op tools/list en server/discover, of op het oudere initialize.",
+            "Toon een tool die de taak uitvoert. Zet readOnlyHint alleen op true bij een tool die niets wijzigt. Een server met alleen read-only tools telt maar gedeeltelijk.",
+            "Toon het installatiecommando van je CLI in de docs, als je er een hebt. Een CLI zonder geverifieerde MCP-server telt maar gedeeltelijk."
           ],
           "why": "AgentReady vereist een MCP-server of CLI wanneer agents taken op een product moeten uitvoeren. Dit bonuscheckpoint legt interfacebewijs vast, onafhankelijk van de grade; productbedoeling en succesvolle taken blijven ongeverifieerd.",
-          "fix_summary": "Geef agents een MCP-server of een CLI voor de taken op je site.",
+          "fix_summary": "Geef agents een MCP-server met een tool voor de belangrijkste taak op je site.",
           "verify_expect": null
         }
       },
@@ -7758,28 +7771,34 @@
       "name": "Semantic structure and landmarks",
       "verify": {
         "command": null,
-        "rescan": "isagentready results {domain} --checkpoint ia.semantic-html",
+        "rescan": "isagentready results {domain} --checkpoint ia.semantic-structure",
         "expect": null
       },
       "fix": {
         "steps": [
           {
-            "action": "Replace layout div elements with semantic elements.",
+            "action": "Replace layout div elements with semantic elements. Keep a heading with text inside main.",
             "order": 1,
             "language": "html",
-            "code_example": "<header>...</header>\n<nav>...</nav>\n<main>\n  <article>...</article>\n</main>\n<footer>...</footer>"
+            "code_example": "<header>\n  <nav aria-label=\"Primary\">...</nav>\n</header>\n<main>\n  <article>\n    <h1>Page title</h1>\n    <p>Text</p>\n  </article>\n</main>\n<footer>\n  <nav aria-label=\"Footer\">...</nav>\n</footer>"
           },
           {
             "action": "Use one main element per page.",
             "order": 2,
             "language": null,
             "code_example": null
+          },
+          {
+            "order": 3,
+            "action": "Give each landmark that occurs more than one time a different aria-label, for example two nav elements.",
+            "code_example": null,
+            "language": null
           }
         ],
-        "summary": "Use main, nav, header, footer and article for the page structure.",
+        "summary": "Put the content and its main heading in one main element. Give each repeated landmark its own label.",
         "skill": {
           "name": "content-semantics",
-          "anchor": "ia.semantic-html"
+          "anchor": "ia.semantic-structure"
         }
       },
       "category": "semantics",
@@ -7823,11 +7842,12 @@
         "nl": {
           "name": "Semantische structuur en landmarks",
           "steps": [
-            "Vervang layout-div-elementen door semantische elementen.",
-            "Gebruik een main-element per pagina."
+            "Vervang layout-div-elementen door semantische elementen. Houd een kop met tekst binnen main.",
+            "Gebruik één main-element per pagina.",
+            "Geef elke landmark die vaker voorkomt een ander aria-label, bijvoorbeeld twee nav-elementen."
           ],
           "why": "Browseragents combineren de DOM, de accessibility tree en screenshots. Semantische elementen zoals <main>, <nav> en <article> geven blijvende structuur in al die weergaven.",
-          "fix_summary": "Gebruik main, nav, header, footer en article voor de paginastructuur.",
+          "fix_summary": "Zet de content en de hoofdkop in één main-element. Geef elke herhaalde landmark een eigen label.",
           "verify_expect": null
         }
       },
@@ -7851,7 +7871,7 @@
       "name": "Site identity in JSON-LD",
       "verify": {
         "command": null,
-        "rescan": "isagentready results {domain} --checkpoint ia.organization-schema",
+        "rescan": "isagentready results {domain} --checkpoint ia.site-identity-schema",
         "expect": null
       },
       "fix": {
@@ -7872,7 +7892,7 @@
         "summary": "Add Organization and WebSite JSON-LD with name and url to the home page.",
         "skill": {
           "name": "structured-data",
-          "anchor": "ia.organization-schema"
+          "anchor": "ia.site-identity-schema"
         }
       },
       "category": "structured_data",
@@ -7949,29 +7969,35 @@
       "id": "ia.agent-auth-metadata",
       "name": "Agent auth metadata",
       "verify": {
-        "command": "curl -sf https://{domain}/.well-known/oauth-protected-resource | jq -e '.resource and .authorization_servers'",
-        "rescan": "isagentready results {domain} --checkpoint ia.oauth-protected-resource",
-        "expect": "exit code 0"
+        "command": "curl -sf https://{domain}/.well-known/oauth-protected-resource | jq -e 'select(.resource | test(\"^https://{domain}(/|$)\")) | first(.authorization_servers[] | select(startswith(\"https://\")))'",
+        "rescan": "isagentready results {domain} --checkpoint ia.agent-auth-metadata",
+        "expect": "the URL of the authorization server. Then check that its metadata has the same issuer, an https token or authorization endpoint and S256. One of the two documents must have scopes_supported"
       },
       "fix": {
         "steps": [
           {
-            "action": "Serve the RFC 9728 metadata.",
+            "action": "Serve /.well-known/oauth-protected-resource (RFC 9728). The resource must be on the origin of the site.",
             "order": 1,
             "language": "json",
-            "code_example": "{\n  \"resource\": \"https://api.example.com\",\n  \"authorization_servers\": [\"https://example.com\"],\n  \"bearer_methods_supported\": [\"header\"]\n}"
+            "code_example": "{\n  \"resource\": \"https://example.com/api\",\n  \"authorization_servers\": [\"https://auth.example.com\"],\n  \"scopes_supported\": [\"read\"]\n}"
           },
           {
-            "action": "Return WWW-Authenticate with resource_metadata on 401 responses.",
+            "action": "Make the authorization server publish its metadata (RFC 8414 or OpenID Connect). The issuer must be equal to the URL in authorization_servers.",
             "order": 2,
-            "language": null,
-            "code_example": null
+            "language": "json",
+            "code_example": "{\n  \"issuer\": \"https://auth.example.com\",\n  \"authorization_endpoint\": \"https://auth.example.com/oauth/authorize\",\n  \"token_endpoint\": \"https://auth.example.com/oauth/token\",\n  \"code_challenge_methods_supported\": [\"S256\"],\n  \"scopes_supported\": [\"read\", \"write\"]\n}"
+          },
+          {
+            "order": 3,
+            "action": "Return WWW-Authenticate with resource_metadata on 401 responses.",
+            "code_example": null,
+            "language": null
           }
         ],
-        "summary": "Publish /.well-known/oauth-protected-resource with the resource and its authorization servers.",
+        "summary": "Publish protected resource metadata for the origin of the site. Name an authorization server that publishes its own metadata, with PKCE S256 and scopes.",
         "skill": {
           "name": "security-trust",
-          "anchor": "ia.oauth-protected-resource"
+          "anchor": "ia.agent-auth-metadata"
         }
       },
       "category": "security",
@@ -7980,7 +8006,12 @@
         {
           "title": "RFC 9728: OAuth 2.0 Protected Resource Metadata",
           "kind": "spec",
-          "url": "https://datatracker.ietf.org/doc/html/rfc9728"
+          "url": "https://www.rfc-editor.org/rfc/rfc9728"
+        },
+        {
+          "title": "RFC 8414: OAuth 2.0 Authorization Server Metadata",
+          "url": "https://www.rfc-editor.org/rfc/rfc8414",
+          "kind": "spec"
         }
       ],
       "stage": "act",
@@ -8010,12 +8041,13 @@
         "nl": {
           "name": "Auth-metadata voor agents",
           "steps": [
-            "Lever de RFC 9728-metadata.",
+            "Lever /.well-known/oauth-protected-resource (RFC 9728). De resource moet op de origin van de site staan.",
+            "Laat de autorisatieserver zijn metadata publiceren (RFC 8414 of OpenID Connect). De issuer moet gelijk zijn aan de URL in authorization_servers.",
             "Geef WWW-Authenticate met resource_metadata terug op 401-responses."
           ],
           "why": "OAuth Protected Resource Metadata (RFC 9728) vertelt agents welke autorisatieservers tokens voor je API's uitgeven.",
-          "fix_summary": "Publiceer /.well-known/oauth-protected-resource met de resource en de autorisatieservers.",
-          "verify_expect": "exitcode 0"
+          "fix_summary": "Publiceer protected resource metadata voor de origin van de site. Noem een autorisatieserver die zijn eigen metadata publiceert, met PKCE S256 en scopes.",
+          "verify_expect": "de URL van de autorisatieserver. Controleer daarna of de metadata ervan dezelfde issuer, een https token- of autorisatie-endpoint en S256 heeft. Een van de twee documenten moet scopes_supported hebben"
         }
       },
       "ar_practice_ids": [
@@ -8041,35 +8073,29 @@
       "id": "ia.ai-training-token",
       "name": "Shared AI training token",
       "verify": {
-        "command": "curl -sf https://{domain}/robots.txt",
-        "rescan": "isagentready results {domain} --checkpoint ia.training-crawler-blocking",
-        "expect": "User-agent groups for the training crawlers that match your policy"
+        "command": "curl -sf https://{domain}/robots.txt | grep -iE '^[[:space:]]*user-agent[[:space:]]*:[[:space:]]*__usage_ai-training[[:space:]]*(#.*)?$'",
+        "rescan": "isagentready results {domain} --checkpoint ia.ai-training-token",
+        "expect": "a User-agent line with __usage_ai-training"
       },
       "fix": {
         "steps": [
           {
-            "action": "List the training crawlers that you want to allow or block, for example GPTBot, CCBot and Google-Extended.",
+            "action": "Add a group for the user agent __usage_ai-training. Use Disallow to refuse AI training, or Allow to permit it.",
             "order": 1,
-            "language": null,
-            "code_example": null
-          },
-          {
-            "action": "Add a User-agent group for each crawler with Allow or Disallow.",
-            "order": 2,
             "language": "text",
-            "code_example": "User-agent: Google-Extended\nDisallow: /\n\nUser-agent: GPTBot\nAllow: /"
+            "code_example": "User-agent: __usage_ai-training\nDisallow: /"
           },
           {
-            "action": "Keep search and user-triggered agents allowed, for example OAI-SearchBot and Claude-User.",
-            "order": 3,
+            "action": "Keep the groups for the training crawlers. The token has an effect only for a crawler that supports it.",
+            "order": 2,
             "language": null,
             "code_example": null
           }
         ],
-        "summary": "Set explicit rules for training crawlers that match your policy.",
+        "summary": "Add a robots.txt group for __usage_ai-training that matches your policy.",
         "skill": {
           "name": "ai-content-discovery",
-          "anchor": "ia.training-crawler-blocking"
+          "anchor": "ia.ai-training-token"
         }
       },
       "category": "training_exposure",
@@ -8094,7 +8120,7 @@
         "title": "agentready.org AR-FIND-01",
         "url": "https://www.agentready.org/#reachable"
       },
-      "why": "Some crawlers collect data for model training. This check reports which training crawlers robots.txt blocks. It is policy information and does not change the score.",
+      "why": "The user agent __usage_ai-training states one AI training rule for all crawlers that support it. This check reports if robots.txt has a group for this token. It is policy information and does not change the score.",
       "profiles": [],
       "score_role": "informational",
       "legacy_id": "te.7",
@@ -8105,13 +8131,12 @@
         "nl": {
           "name": "Gedeeld AI-trainingstoken",
           "steps": [
-            "Maak een lijst van de trainingscrawlers die je wilt toestaan of blokkeren, bijvoorbeeld GPTBot, CCBot en Google-Extended.",
-            "Voeg per crawler een User-agent-groep met Allow of Disallow toe.",
-            "Sta zoek- en gebruikersagents toe, bijvoorbeeld OAI-SearchBot en Claude-User."
+            "Voeg een groep voor de user-agent __usage_ai-training toe. Gebruik Disallow om AI-training te weigeren, of Allow om die toe te staan.",
+            "Houd de groepen voor de trainingscrawlers. Het token werkt alleen bij een crawler die het ondersteunt."
           ],
-          "why": "Sommige crawlers verzamelen data voor modeltraining. Deze check meldt welke trainingscrawlers robots.txt blokkeert. Het is beleidsinformatie en verandert de score niet.",
-          "fix_summary": "Zet expliciete regels voor trainingscrawlers die passen bij je beleid.",
-          "verify_expect": "User-agent-groepen voor de trainingscrawlers die passen bij je beleid"
+          "why": "De user-agent __usage_ai-training geeft één AI-trainingsregel voor alle crawlers die hem ondersteunen. Deze check meldt of robots.txt een groep voor dit token heeft. Het is beleidsinformatie en verandert de score niet.",
+          "fix_summary": "Voeg een robots.txt-groep voor __usage_ai-training toe die past bij je beleid.",
+          "verify_expect": "een User-agent-regel met __usage_ai-training"
         }
       },
       "ar_practice_ids": [

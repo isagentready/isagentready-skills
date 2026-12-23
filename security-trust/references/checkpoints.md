@@ -386,14 +386,47 @@ No read-only shell check exists. Use the rescan command.
 - Score: yes
 - AR practices: AR-ACT-01 (mapping: full)
 - Evidence type: `scanner_data`
+- Fix: Publish protected resource metadata for the origin of the site. Name an authorization server that publishes its own metadata, with PKCE S256 and scopes.
 - Fix workflow: [SKILL.md](../SKILL.md#ia.agent-auth-metadata)
 - Evidence source: [agentready.org AR-ACT-01](https://www.agentready.org/#act)
 - Applicability: detected_surface (api, mcp, auth)
-- Rescan: `isagentready verify ia.agent-auth-metadata {domain} --rescan`
+- Expected result: the URL of the authorization server. Then check that its metadata has the same issuer, an https token or authorization endpoint and S256. One of the two documents must have scopes_supported
+- Rescan: `isagentready results {domain} --checkpoint ia.agent-auth-metadata`
 - Details: https://isagentready.com/en/methodology/checkpoints/ia.agent-auth-metadata
+
+Why: OAuth Protected Resource Metadata (RFC 9728) tells agents which authorization servers issue tokens for your APIs.
 
 References:
 
-- [RFC 9728: OAuth 2.0 Protected Resource Metadata](https://datatracker.ietf.org/doc/html/rfc9728) (spec)
+- [RFC 9728: OAuth 2.0 Protected Resource Metadata](https://www.rfc-editor.org/rfc/rfc9728) (spec)
+- [RFC 8414: OAuth 2.0 Authorization Server Metadata](https://www.rfc-editor.org/rfc/rfc8414) (spec)
 
-The catalog has no fix of its own for this checkpoint. Use the fix workflow and the verify step in SKILL.md.
+Steps:
+
+1. Serve /.well-known/oauth-protected-resource (RFC 9728). The resource must be on the origin of the site.
+
+   ```json
+   {
+     "resource": "https://example.com/api",
+     "authorization_servers": ["https://auth.example.com"],
+     "scopes_supported": ["read"]
+   }
+   ```
+2. Make the authorization server publish its metadata (RFC 8414 or OpenID Connect). The issuer must be equal to the URL in authorization_servers.
+
+   ```json
+   {
+     "issuer": "https://auth.example.com",
+     "authorization_endpoint": "https://auth.example.com/oauth/authorize",
+     "token_endpoint": "https://auth.example.com/oauth/token",
+     "code_challenge_methods_supported": ["S256"],
+     "scopes_supported": ["read", "write"]
+   }
+   ```
+3. Return WWW-Authenticate with resource_metadata on 401 responses.
+
+Verify:
+
+```bash
+curl -sf https://{domain}/.well-known/oauth-protected-resource | jq -e 'select(.resource | test("^https://{domain}(/|$)")) | first(.authorization_servers[] | select(startswith("https://")))'
+```

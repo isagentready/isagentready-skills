@@ -492,15 +492,41 @@ No read-only shell check exists. Use the rescan command.
 - Score: yes
 - AR practices: none (mapping: none)
 - Evidence type: `recommendation`
+- Fix: Put the content and its main heading in one main element. Give each repeated landmark its own label.
 - Fix workflow: [SKILL.md](../SKILL.md#ia.semantic-structure)
 - Evidence source: [MDN Semantics in HTML](https://developer.mozilla.org/en-US/docs/Glossary/Semantics#semantics_in_html)
 - Applicability: always (website)
-- Rescan: `isagentready verify ia.semantic-structure {domain} --rescan`
+- Rescan: `isagentready results {domain} --checkpoint ia.semantic-structure`
 - Details: https://isagentready.com/en/methodology/checkpoints/ia.semantic-structure
+
+Why: Browser agents may combine the DOM, accessibility tree, and screenshots. Semantic elements like <main>, <nav>, and <article> provide durable structural meaning across those representations.
 
 References:
 
 - [MDN Semantics in HTML](https://developer.mozilla.org/en-US/docs/Glossary/Semantics#semantics_in_html) (guide)
 - [W3C HTML5 Document Sections](https://www.w3.org/TR/html52/sections.html) (spec)
 
-The catalog has no fix of its own for this checkpoint. Use the fix workflow and the verify step in SKILL.md.
+Steps:
+
+1. Replace layout div elements with semantic elements. Keep a heading with text inside main.
+
+   ```html
+   <header>
+     <nav aria-label="Primary">...</nav>
+   </header>
+   <main>
+     <article>
+       <h1>Page title</h1>
+       <p>Text</p>
+     </article>
+   </main>
+   <footer>
+     <nav aria-label="Footer">...</nav>
+   </footer>
+   ```
+2. Use one main element per page.
+3. Give each landmark that occurs more than one time a different aria-label, for example two nav elements.
+
+Verify:
+
+No read-only shell check exists. Use the rescan command.
