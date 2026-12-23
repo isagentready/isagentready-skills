@@ -102,7 +102,7 @@ Verify: `curl -sf https://example.com/robots.txt | grep -iE '^(user-agent|allow|
 <a id="ia.xml-sitemap"></a>
 ### 1.3 XML sitemap
 
-Passes when a `Sitemap:` line in robots.txt names a sitemap that returns XML with `<urlset>` or `<sitemapindex>`. A valid sitemap at `/sitemap.xml` or `/sitemap_index.xml` without a `Sitemap:` line gives partial credit. Dead URLs, URLs on another origin and incorrect `lastmod` values also give partial credit.
+Passes when a `Sitemap:` line in robots.txt names a sitemap that returns XML with `<urlset>` or `<sitemapindex>`. A gzip file, such as `/sitemap.xml.gz`, also counts. A valid sitemap at `/sitemap.xml` or `/sitemap_index.xml` without a `Sitemap:` line gives partial credit. Dead URLs, URLs on another origin and incorrect `lastmod` values also give partial credit.
 
 1. Generate the sitemap with the framework (Next.js `sitemap.ts`, WordPress `/wp-sitemap.xml`, Django `django.contrib.sitemaps`).
    ```xml
@@ -180,7 +180,7 @@ Verify: `curl -sfI -H 'Accept: text/markdown' https://example.com/ | grep -iE '^
 <a id="ia.bot-accessibility"></a>
 ### 1.8 HTTP bot accessibility
 
-This checkpoint is the access gate. Passes when the homepage returns 2xx with readable content. A bot challenge, a 401, a 403 or another error fails. A challenge page with status 200 also fails. Then the report has no score and no grade. It shows only this finding and the robots.txt policy, so fix this checkpoint first.
+This checkpoint is the access gate. Passes when the homepage returns 2xx with readable content. A bot challenge, a 401, a 403 or another error fails. A challenge page with status 200 also fails. A homepage that redirects to a login or consent page on another site also fails, when that URL has a return address to your site. After a fail, the report has no score and no grade. It shows only this finding and the robots.txt policy, so fix this checkpoint first.
 
 1. Find the block. Compare the response for a browser user agent with the response for the scanner. The scanner sends `Mozilla/5.0 (compatible; IsAgentReady/1.0; +https://isagentready.com)`.
 2. Let the scanner and the AI crawlers that you allow read the public pages without a challenge. An exception for `GPTBot` only does not admit the scanner. Any client can send this user agent, so limit the exception:
@@ -209,7 +209,7 @@ Verify: `curl -sfI https://example.com/ | grep -i '^link:'` (API) or `curl -sf h
 <a id="ia.soft-404"></a>
 ### 1.13 Soft-404 hygiene
 
-Passes when an unknown path returns 404 or 410. Other statuses or a cross-origin redirect give partial credit. A 2xx page for an unknown path fails.
+Passes when an unknown path returns 404 or 410. Other statuses or a cross-origin redirect give partial credit. A 2xx page for an unknown path fails. A bot challenge with a 2xx status gives partial credit.
 
 1. Remove catch-all rules that return 200 or redirect to the homepage. For an SPA, let the server return 404 for unknown routes:
    ```nginx

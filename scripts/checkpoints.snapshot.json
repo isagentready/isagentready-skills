@@ -1784,7 +1784,8 @@
       "lifecycle": {
         "introduced": "2026-08-24",
         "revised": [
-          "2026-09-02"
+          "2026-09-02",
+          "2027-01"
         ],
         "retired": null,
         "replaced_by": null
@@ -2086,7 +2087,8 @@
       "lifecycle": {
         "introduced": "2026-08-24",
         "revised": [
-          "2026-08-29"
+          "2026-08-29",
+          "2027-01"
         ],
         "retired": null,
         "replaced_by": null
@@ -2187,7 +2189,8 @@
       "lifecycle": {
         "introduced": "2026-08-24",
         "revised": [
-          "2026-09-02"
+          "2026-09-02",
+          "2027-01"
         ],
         "retired": null,
         "replaced_by": null
@@ -2770,7 +2773,9 @@
       "stage": "read",
       "lifecycle": {
         "introduced": "2026-08-24",
-        "revised": [],
+        "revised": [
+          "2027-01"
+        ],
         "retired": null,
         "replaced_by": null
       },
@@ -2855,7 +2860,9 @@
       "stage": "read",
       "lifecycle": {
         "introduced": "2026-08-24",
-        "revised": [],
+        "revised": [
+          "2027-01"
+        ],
         "retired": null,
         "replaced_by": null
       },
@@ -3125,7 +3132,8 @@
       "lifecycle": {
         "introduced": "2026-08-24",
         "revised": [
-          "2026-09-02"
+          "2026-09-02",
+          "2027-01"
         ],
         "retired": null,
         "replaced_by": null
@@ -3299,7 +3307,9 @@
       "stage": "read",
       "lifecycle": {
         "introduced": "2026-08-24",
-        "revised": [],
+        "revised": [
+          "2027-01"
+        ],
         "retired": null,
         "replaced_by": null
       },
@@ -3476,7 +3486,9 @@
       "stage": "read",
       "lifecycle": {
         "introduced": "2026-08-24",
-        "revised": [],
+        "revised": [
+          "2027-01"
+        ],
         "retired": null,
         "replaced_by": null
       },
@@ -3571,7 +3583,9 @@
       "stage": "act",
       "lifecycle": {
         "introduced": "2026-08-24",
-        "revised": [],
+        "revised": [
+          "2027-01"
+        ],
         "retired": null,
         "replaced_by": null
       },
@@ -5413,7 +5427,9 @@
       "stage": "act",
       "lifecycle": {
         "introduced": "2026-08-25",
-        "revised": [],
+        "revised": [
+          "2027-01"
+        ],
         "retired": null,
         "replaced_by": null
       },
@@ -6918,7 +6934,9 @@
       "stage": "act",
       "lifecycle": {
         "introduced": "2026-08-24",
-        "revised": [],
+        "revised": [
+          "2027-01"
+        ],
         "retired": null,
         "replaced_by": null
       },
@@ -7470,7 +7488,9 @@
       "stage": "find",
       "lifecycle": {
         "introduced": "2026-08-24",
-        "revised": [],
+        "revised": [
+          "2027-01"
+        ],
         "retired": null,
         "replaced_by": null
       },
@@ -7558,7 +7578,9 @@
       "stage": "find",
       "lifecycle": {
         "introduced": "2026-08-24",
-        "revised": [],
+        "revised": [
+          "2027-01"
+        ],
         "retired": null,
         "replaced_by": null
       },
@@ -7641,7 +7663,9 @@
       "stage": "find",
       "lifecycle": {
         "introduced": "2026-08-24",
-        "revised": [],
+        "revised": [
+          "2027-01"
+        ],
         "retired": null,
         "replaced_by": null
       },

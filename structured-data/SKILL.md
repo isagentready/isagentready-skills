@@ -67,7 +67,7 @@ For a site without structured data, add one `@graph` block with Organization, We
 <a id="ia.organization-schema"></a>
 ### Site identity in JSON-LD
 
-Passes when the HTML has valid schema.org JSON-LD with an `Organization` or `WebSite` that has a `name` and a `url` on the host of the site. The scanner ignores `www.`. JSON-LD without this entity, or with a `url` on another host, gives partial credit. No valid JSON-LD fails.
+Passes when the HTML has valid schema.org JSON-LD with an `Organization` or `WebSite` that has a `name` and a `url` on the host of the site. The scanner ignores `www.`. A subtype of `Organization`, such as `LocalBusiness`, also counts. An entity inside another entity counts only as its `publisher`, or when its `url` is the homepage. JSON-LD without a complete entity, or with a `url` on another host, gives partial credit. No valid JSON-LD fails.
 
 1. Add the Organization and the WebSite to the `<head>` in the server HTML:
    ```html
@@ -102,7 +102,12 @@ Applies when the scanner can see what the page is about. Four kinds of page coun
 | Local business | LocalBusiness |
 | Service | Service |
 
-The scanner sees the kind from `og:type`, an `itemtype`, one `<article>` with an `<h1>` and a `<p>` with text, or an entity of these types whose `url`, `@id` or `mainEntityOfPage` is the URL of the page. Without such a sign, the scan skips the check. Other types, such as SoftwareApplication, do not count here.
+The scanner reads the kind from the first of these signs:
+
+1. One JSON-LD entity of these types whose `url`, `@id` or `mainEntityOfPage` is the URL of the page. A schema.org subtype counts as its primary type: a `Dentist` is a `LocalBusiness`.
+2. The HTML: `og:type`, an `itemtype`, or one `<article>` with an `<h1>` and a `<p>` with text. On a homepage (`/` or a language root such as `/nl/`), only an `itemtype` counts.
+
+Without such a sign, the scan skips the check. Other types, such as SoftwareApplication, do not count here.
 
 Passes when the entity for the kind of page has its required properties.
 
@@ -155,7 +160,7 @@ Verify: no read-only shell check exists. Use the validator and the rescan comman
 <a id="ia.faq-schema"></a>
 ### 2.7 FAQPage schema
 
-Applies when the page shows FAQ content or has FAQPage JSON-LD. Passes when each `Question` has an `acceptedAnswer`, and each question and answer text is also visible on the page. The scanner compares the text without whitespace and tags. An answer can span several `<p>` elements, and HTML in `Answer.text` counts as its text. The number of schema questions must equal the number of visible FAQ questions.
+Applies when the page shows FAQ content or has FAQPage JSON-LD. Passes when each `Question` has an `acceptedAnswer`, and each question and answer text is also visible on the page. The scanner compares the text without whitespace, tags and quote styles. An answer can span several `<p>` elements, and HTML in `Answer.text` counts as its text. The schema needs at least as many different questions as the visible FAQ. It can leave out a heading around the questions that ends with a question mark, such as "Still have questions?". A heading that only links to another page is not an FAQ.
 
 1. Mark up the visible questions and answers:
    ```json
